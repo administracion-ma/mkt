@@ -45,7 +45,8 @@
   "etiqueta_prefiero_chat": "",
   "regex_objetivo_preferente": "",
   "regex_pregunta_objetivo": "",
-  "regex_pregunta_presupuesto": ""
+  "regex_pregunta_presupuesto": "",
+  "plazo_antes_de_llamada": true
  },
  "estilo": {
   "quitar_signos_apertura_y_punto_final": true
@@ -58,6 +59,9 @@
  "prueba": {
   "abierto_a_todos": false,
   "telefonos": []
+ },
+ "alcance": {
+  "solo_embudo_del_bot": true
  },
  "n8n": {
   "prefijo_tablas": "",

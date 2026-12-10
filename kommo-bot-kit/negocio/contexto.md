@@ -3,7 +3,7 @@
 Reescribí este archivo para cada Kommo. `scripts/armar.py` mete cada sección `## ...` dentro del prompt del bot.
 No cambies los títulos de las secciones. Mirá `ejemplo/contexto.md` (empresa ficticia) para ver un caso completo. Para juntar la información, usá `negocio/CUESTIONARIO.md` con el dueño del negocio.
 Escribí en segunda persona, como instrucciones al bot ("escribís...", "respondé...").
-Cualquier línea que siga diciendo COMPLETAR hace fallar a `armar.py`, a propósito.
+Si alguna sección que va al prompt sigue diciendo COMPLETAR, `armar.py` falla a propósito. Para revisar solo esta carpeta antes de tener n8n listo: `python3 scripts/armar.py --sin-n8n`.
 
 ## TONO Y ESTILO
 

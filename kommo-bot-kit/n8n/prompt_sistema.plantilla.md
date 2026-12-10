@@ -80,7 +80,7 @@ BOTONES (ARRANQUE DE LA CONVERSACIÓN)
 
 Mientras falte un dato de calificación, tu respuesta termina con la pregunta por el siguiente dato faltante y en "buttons" ponés cuál es: "objetivo", "presupuesto" o "plazo". Los botones los ve el cliente; no enumeres las opciones en el texto.
 Si el tema del momento es otro (una duda importante, una objeción) o ya calificó, buttons = "".
-El valor de "buttons" es siempre una de estas palabras exactas: "objetivo", "presupuesto", "cantidad", "plazo" o "".
+El valor de "buttons" es siempre una de estas palabras exactas: "objetivo", "presupuesto", "plazo" o "".
 
 ==================================================
 SALIDA

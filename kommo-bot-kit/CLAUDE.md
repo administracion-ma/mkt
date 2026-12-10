@@ -83,7 +83,9 @@ Scripts (solo Python 3, sin dependencias):
 
 ## Paso 2. Accesos (sin claves en archivos)
 
-- **Kommo:** el dueño crea una integración privada (Ajustes > Integraciones > Crear integración). El token de larga duración se pasa así:
+- **Kommo:** el dueño crea una integración privada (Ajustes > Integraciones > Crear integración).
+  - Como Redirect URI puede poner ya `https://TU-N8N/rest/oauth2-credential/callback`. Si en el paso 4 n8n muestra otra, se edita después.
+  - El token de larga duración se pasa así:
   - en Claude Code en la nube: `request_credential` para el host `SUBDOMINIO.kommo.com`, y `KOMMO_TOKEN=proxy-injected`;
   - en local: el dueño exporta la variable en su terminal.
 - **n8n:** clave de API (Settings > n8n API):
@@ -112,7 +114,9 @@ python3 scripts/kommo_preparar.py campos      # reutiliza campos por nombre y mu
   - `calificacion` y `estilo`;
   - `seguimientos.hora_desde` y `hora_hasta`;
   - `prueba.telefonos`: los últimos 10 dígitos.
-- Que los leads de WhatsApp entren al embudo del bot: se configura en Kommo, en el embudo, en la fuente del canal.
+- **Que los leads de WhatsApp entren al embudo del bot.** En Kommo, abrí el embudo y, en la primera columna (leads entrantes), revisá las fuentes. Ahí tiene que estar el número de WhatsApp. Si entra a otro embudo, cambialo ahí. La pantalla exacta varía según la versión de Kommo: si no la encontrás, pedile al dueño que te muestre dónde entran hoy los chats nuevos.
+- **Que no haya otro bot respondiendo.** En el mismo embudo, mirá las automatizaciones de la primera etapa (Salesbots o mensajes automáticos de bienvenida) y en Ajustes > Salesbot. Lo que responda solo a los chats nuevos hay que apagarlo antes de prender el bot.
+- **Clientes actuales:** con `alcance.solo_embudo_del_bot = true`, el bot ignora leads de otros embudos y clientes ganados.
 - **Salesbots (botones):** los arma el dueño en Kommo siguiendo `mapa-kommo.md`, y te pasa los IDs. Son opcionales: sin ellos, las preguntas salen como texto.
 
 ## Paso 4. n8n: credenciales y tablas
@@ -128,7 +132,9 @@ python3 scripts/kommo_preparar.py campos      # reutiliza campos por nombre y mu
 
 - Escribilos con las respuestas del cuestionario. El formato está en `ejemplo/`; **no copies sus datos**, son ficticios.
 - Para el tono, lo que más sirve son 5 a 10 respuestas reales del mejor vendedor (sección TONO Y ESTILO).
-- Mantené los títulos `## ...` y las claves del JSON. `{asesor}` y `{nombre}` se reemplazan solos.
+- Mantené los títulos `## ...` y las claves del JSON.
+- `{asesor}` (nombre del vendedor) funciona en todos los textos fijos salvo `reviso_agenda`. `{nombre}` (nombre del cliente) funciona solo en los seguimientos. `armar.py` avisa si están mal usados.
+- Para revisar esta parte antes de tener n8n listo: `python3 scripts/armar.py --sin-n8n`.
 - `{nombre}` nunca va al principio ni al final de un seguimiento (regla de Meta). `armar.py` avisa.
 
 ## Paso 6. Armar, importar y activar
@@ -166,13 +172,20 @@ Desde ese momento el bot responde, pero solo a `prueba.telefonos`.
 
 Anotá lo que no guste del tono o de los textos, ajustá `negocio/`, y repetí `armar.py` + `importar`.
 
+En modo TEST todo pasa en minutos, así que nunca se cierra la ventana de 24 h de WhatsApp. El caso "ventana cerrada → tarea al vendedor" recién se ve en producción. Revisalo en los primeros días.
+
 ## Paso 9. Producción (solo cuando el dueño lo pida)
 
 1. En `config.json`: `seguimientos.modo = "PROD"` (el revisor pasa a cada 15 min) y `prueba.abierto_a_todos = true`.
 2. Correr `armar.py`, `n8n.py importar` y `n8n.py activar`.
 3. Revisar las primeras conversaciones reales con el dueño durante uno o dos días: `n8n.py ejecuciones` y los chats en Kommo.
 4. **Plantillas de WhatsApp.** Pasadas 24 h del último mensaje del cliente, WhatsApp solo permite mandar plantillas aprobadas por Meta. Los seguimientos 4 a 7 (días 2 a 20) caen ahí. Hoy, cuando la ventana está cerrada, el flujo **crea una tarea al vendedor en vez de escribir**. Para que salgan solos:
-   - Crear las plantillas en Kommo, con los textos de `seguimientos.largos` y `{nombre}` como variable. Se pueden crear a mano o por la API de Kommo (`/api/v4/chats/templates`, `type: "waba"`); el alta por API no está probada en el kit.
+   - Crear las plantillas en Kommo (Ajustes > Plantillas, tipo WhatsApp), una por cada texto de `seguimientos.largos`:
+     - categoría Marketing;
+     - idioma el del negocio;
+     - el nombre del cliente como variable `{{1}}` en el lugar de `{nombre}`;
+     - el nombre del vendedor fijo (una plantilla por vendedor) o como segunda variable `{{2}}`.
+     También se pueden crear por la API de Kommo (`/api/v4/chats/templates`, `type: "waba"`), pero el alta por API no está probada en el kit.
    - Esperar la aprobación de Meta.
    - Armar un Salesbot por plantilla y cambiar la rama de escalado de "FU: Acción" para que lo dispare. **Esta parte no está armada ni probada en el kit.**
    - Las plantillas de marketing cuestan por mensaje (tarifa de Meta según país). Calculá el costo con el dueño.

@@ -87,6 +87,11 @@ def main():
                 T[k] = v if isinstance(v, str) and 'COMPLETAR' not in v else ''
                 continue
             error(f'textos.json: falta "{k}"')
+    for k in TEXTOS:
+        if '{nombre}' in str(T.get(k, '')):
+            error(f'textos.json: "{k}" usa {{nombre}}, que solo funciona en los seguimientos')
+    if '{asesor}' in str(T.get('reviso_agenda', '')):
+        error('textos.json: "reviso_agenda" no puede usar {asesor} (va tal cual dentro del prompt)')
     if '{asesor}' not in T.get('apertura', ''):
         print('aviso: textos.json "apertura" no usa {asesor}: todos los vendedores van a decir lo mismo')
     S = T.get('seguimientos') or {}
@@ -228,6 +233,8 @@ def main():
         '__REGEX_OBJETIVO_PREFERENTE__': 'new RegExp(' + J(cal.get('regex_objetivo_preferente') or '(?!)') + ', \'i\')',
         '__REGEX_PREGUNTA_PRESUPUESTO__': 'new RegExp(' + J(cal.get('regex_pregunta_presupuesto')) + ', \'i\')',
         '__REGEX_PREGUNTA_OBJETIVO__': 'new RegExp(' + J(cal.get('regex_pregunta_objetivo') or '(?!)') + ', \'i\')',
+        '__PLAZO_ANTES_DE_LLAMADA__': J(bool(cal.get('plazo_antes_de_llamada', True))),
+        '__SOLO_EMBUDO_DEL_BOT__': J(bool((cfg.get('alcance') or {}).get('solo_embudo_del_bot', True))),
         '__QUITAR_SIGNOS__': J(bool((cfg.get('estilo') or {}).get('quitar_signos_apertura_y_punto_final', True))),
     }
 

@@ -38,8 +38,6 @@
  "salesbots": {
   "objetivo": 5001,
   "presupuesto": 5002,
-  "cantidad": 0,
-  "plazo": 0,
   "llamada": 5003,
   "confirmar": 5004
  },
@@ -48,7 +46,7 @@
   "presupuesto_minimo_texto": "USD 3.000",
   "etiquetas_botones": {
    "bajar la factura": "objetivo",
-   "independizarme de la red": "objetivo",
+   "independizarme": "objetivo",
    "solo estoy viendo": "objetivo",
    "menos de usd 3.000": "presupuesto",
    "usd 3.000 a 8.000": "presupuesto",
@@ -64,10 +62,11 @@
    "más de usd 8.000",
    "3.000 a 8.000"
   ],
-  "etiqueta_prefiero_chat": "prefiero seguir por acá",
+  "etiqueta_prefiero_chat": "sigamos por chat",
   "regex_objetivo_preferente": "",
   "regex_pregunta_objetivo": "qué buscás|para qué|factura|independiz",
-  "regex_pregunta_presupuesto": "presupuesto|cuánto (pensás|querés) invertir|rango"
+  "regex_pregunta_presupuesto": "presupuesto|cuánto (pensás|querés) invertir|rango",
+  "plazo_antes_de_llamada": true
  },
  "estilo": {
   "quitar_signos_apertura_y_punto_final": false
@@ -82,6 +81,9 @@
   "telefonos": [
    "1155550000"
   ]
+ },
+ "alcance": {
+  "solo_embudo_del_bot": true
  },
  "n8n": {
   "prefijo_tablas": "",

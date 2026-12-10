@@ -64,13 +64,18 @@ Los botones de WhatsApp salen de Salesbots de Kommo. Se arman a mano en Ajustes 
 
 | Clave | Pregunta | Botones de ejemplo |
 |---|---|---|
-| `objetivo` | Qué busca | Bajar la factura / Independizarme de la red / Solo estoy viendo |
+| `objetivo` | Qué busca | Bajar la factura / Independizarme / Solo estoy viendo |
 | `presupuesto` | Presupuesto | Menos de USD 3.000 / USD 3.000 a 8.000 / Más de USD 8.000 |
-| `llamada` | Seguir por llamada o por chat | Coordinemos una llamada / Prefiero seguir por acá |
+| `llamada` | Seguir por llamada o por chat | Coordinar llamada / Sigamos por chat |
 | `confirmar` | Confirmar presupuesto después de haber dicho que no llegaba | Sí / No |
 
+- **Máximo 20 caracteres por botón** (límite de WhatsApp).
+
 - Cuando el cliente toca un botón, el texto del botón llega como mensaje del cliente.
-- El flujo reconoce cada botón por su texto: tiene que coincidir con `calificacion` (ver abajo).
+- El flujo reconoce cada botón por su texto:
+  - objetivo y presupuesto: tienen que coincidir con `calificacion` (ver abajo);
+  - "prefiero chat": por `etiqueta_prefiero_chat`;
+  - **pedir la llamada:** por frases fijas en español del nodo "Respuesta: Ajustar" ("coordinar llamada", "coordinemos llamado", "quiero una llamada", "agendar", "me pueden llamar"…). Usá un texto así en el botón o agregá el tuyo a la expresión `pideLlamada` de ese nodo.
 - Si falta un Salesbot, esa pregunta sale como texto sin botones. `armar.py` avisa.
 - El flujo no pone botones en plazo ni en cantidad.
 
@@ -85,9 +90,15 @@ Los botones de WhatsApp salen de Salesbots de Kommo. Se arman a mano en Ajustes 
 | `regex_pregunta_presupuesto` | Palabras con las que el bot pregunta el presupuesto (expresión regular). Sirve para saber si ya lo preguntó y qué seguimientos mandar. **Obligatoria.** Ej.: `"presupuesto\|cuánto"` |
 | `regex_pregunta_objetivo` | Palabras de la pregunta de objetivo, para los seguimientos de esa fase. Vacío = se deduce de lo que falta |
 | `regex_objetivo_preferente` | Opcional. Si el cliente usa estas palabras, en la pregunta de presupuesto se manda `textos.pregunta_presupuesto_objetivo_preferente` y no se mandan audios. Vacío = no aplica |
+| `plazo_antes_de_llamada` | `true` (recomendado): no propone la llamada hasta saber objetivo, presupuesto y plazo. `false`: apenas el presupuesto llega al mínimo, propone la llamada y el plazo se ve en la llamada |
 | `estilo.quitar_signos_apertura_y_punto_final` | `true` saca ¿ ¡ y el punto final de cada línea antes de mandar (estilo chat) |
 
 ## Otros campos de `config.json`
+
+- `nombre_flujo`: nombre del flujo en n8n.
+- `empresa.nombre`: cómo se nombra la empresa en el prompt ("las consultas de …").
+- `empresa.equipo`: cómo se presenta el bot si el lead no tiene vendedor asignado (ej. "Equipo de Solarix").
+- `alcance.solo_embudo_del_bot`: `true` (recomendado) hace que el bot ignore los leads de otros embudos y los clientes ganados (142). Así no le contesta a clientes actuales que escriben al mismo WhatsApp por otro tema.
 
 - `empresa.zona_horaria`: nombre IANA, ej. `"America/Argentina/Buenos_Aires"`, `"America/Mexico_City"`. Se usa para el horario de los seguimientos y la hora de las tareas.
 - `empresa.pais_base`: escrito igual que en la lista de países del nodo "Hist: Armar contexto" (ej. `"Argentina"`, `"México"`, `"España"`). Si el cliente es de otro país, la tarea de agenda avisa la diferencia horaria.
@@ -95,6 +106,8 @@ Los botones de WhatsApp salen de Salesbots de Kommo. Se arman a mano en Ajustes 
 - `prueba.telefonos`: los **últimos 10 dígitos** del número tal como está en Kommo (sin `+`, sin código de país, sin el 9 de celular argentino). El flujo compara con "termina en".
 - `n8n.webhook_id`: lo genera `armar.py` la primera vez y lo guarda. No lo cambies después: es la URL que tiene cargada Kommo.
 - `n8n.tablas.*` y `n8n.workflow_id`: los escribe `scripts/n8n.py`.
+
+**Límite conocido:** para reabrir un lead descartado, el flujo toma el número más alto del mensaje sin mirar la moneda ("100 mil pesos" cuenta como 100.000). Si el negocio cobra en otra moneda que la del mínimo, aclaralo en `contexto.md` y revisá esos casos a mano.
 
 ## Webhook
 
@@ -138,6 +151,6 @@ Credencial "OAuth2 API", Grant Type "Authorization Code":
 | Client ID / Client Secret | Los de la integración privada de Kommo |
 | Authentication | Body |
 
-- La "OAuth Redirect URL" que muestra n8n tiene que estar cargada como Redirect URI en la integración de Kommo.
+- La "OAuth Redirect URL" que muestra n8n (normalmente `https://TU-N8N/rest/oauth2-credential/callback`) tiene que estar cargada como Redirect URI en la integración de Kommo. Se puede editar la integración después de crearla.
 - Después tocá "Connect" y autorizá con un usuario administrador.
 - Estos valores siguen la documentación de OAuth de Kommo. Si no conecta, revisala por si Kommo cambió algo.
