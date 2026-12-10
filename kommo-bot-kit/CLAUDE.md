@@ -12,6 +12,7 @@ Guía para armar **desde cero** un bot de ventas por WhatsApp que corre en n8n y
 - Si califica, pide días y horarios para una llamada. Le contesta "reviso agenda y te confirmo", deja una tarea **AGENDAR LLAMADA** al vendedor, pasa el lead a Calificado y se calla.
 - Si no llega al presupuesto mínimo, se despide con respeto y pasa el lead a Perdido. Si después corrige, lo reabre.
 - Si escribe un vendedor en el chat, se pausa en ese lead (etiqueta `stop_ai`).
+- Si el cliente manda varios mensajes seguidos, espera 8 segundos y los responde todos juntos en una sola respuesta.
 - Si el cliente deja de contestar, manda 7 seguimientos cada vez más espaciados: 1 h, 5 h, ~22 h, día 2, 5, 10 y 20. El texto depende de en qué parte quedó el chat. Después pasa el lead a Seguimiento pasivo.
 - Habla en nombre del vendedor asignado, reparte los leads nuevos entre los vendedores y transcribe las notas de voz.
 
@@ -167,6 +168,7 @@ Desde ese momento el bot responde, pero solo a `prueba.telefonos`.
 | 5 | Calificar y proponer un horario | Responde `textos.reviso_agenda`, crea la tarea AGENDAR LLAMADA, pasa a Calificado y pone `stop_ai` |
 | 6 | Avanzar hasta una fase y no contestar | En TEST llega un seguimiento por minuto con el texto de esa fase. Contestar corta la secuencia. Probá cada fase: objetivo, presupuesto, plazo, llamada, general |
 | 7 | Que un vendedor escriba en el chat | El bot se pausa (`stop_ai`) |
+| 7b | Mandar 3 mensajes seguidos, rápido | Una sola respuesta que contesta los 3. **No** tiene que aparecer `stop_ai` |
 | 8 | Mandar una nota de voz | La entiende y responde |
 | 9 | `python3 scripts/n8n.py ejecuciones 30` | Todas en `success`. Si hay `error`, abrí esa ejecución en n8n y mirá el nodo en rojo |
 
