@@ -18,7 +18,7 @@
   "campos": {
    "respuesta_ia": 0,
    "objetivo": 0,
-   "capital": 0,
+   "presupuesto": 0,
    "notas": 0,
    "calificado": 0
   }
@@ -33,21 +33,19 @@
  "salesbots": {
   "objetivo": 0,
   "presupuesto": 0,
-  "cantidad": 0,
-  "plazo": 0,
   "llamada": 0,
   "confirmar": 0
  },
  "calificacion": {
-  "capital_minimo": 0,
-  "capital_minimo_texto": "",
+  "presupuesto_minimo": 0,
+  "presupuesto_minimo_texto": "",
   "etiquetas_botones": {},
-  "etiquetas_capital_bajo": [],
-  "etiquetas_capital_ok": [],
+  "etiquetas_presupuesto_bajo": [],
+  "etiquetas_presupuesto_ok": [],
   "etiqueta_prefiero_chat": "",
   "regex_objetivo_preferente": "",
   "regex_pregunta_objetivo": "",
-  "regex_pregunta_capital": "capital|presupuesto"
+  "regex_pregunta_presupuesto": ""
  },
  "estilo": {
   "quitar_signos_apertura_y_punto_final": true

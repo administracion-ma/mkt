@@ -3,7 +3,7 @@
 
 Uso:
   python3 scripts/armar.py                        # usa config.json y negocio/, escribe dist/bot-ventas.json
-  python3 scripts/armar.py --config ejemplo-coinbox/config.json --negocio ejemplo-coinbox --salida dist/coinbox.json
+  python3 scripts/armar.py --config /tmp/ejemplo.json --negocio ejemplo --salida dist/ejemplo.json   (copiá antes ejemplo/config.json a /tmp: armar.py puede escribir webhook_id)
   python3 scripts/armar.py --sin-n8n              # deja credenciales/tablas sin completar (solo para revisar)
 
 No necesita claves y nunca las escribe. Falla si falta un dato, si queda un marcador sin reemplazar
@@ -14,9 +14,9 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile, uuid
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECCIONES = ['TONO Y ESTILO', 'ORDEN DE LA CONVERSACIÓN', 'CÓMO FUNCIONA LA EMPRESA', 'PRODUCTOS Y PRECIOS',
              'CALIFICACIÓN', 'CUANDO CALIFICA', 'LO QUE NO RESPONDÉS', 'IDENTIDAD']
-TEXTOS = ['apertura', 'pregunta_capital_objetivo_preferente', 'intro_audios', 'pregunta_capital_con_audios', 'pase_a_llamada',
-          'horarios_llamada', 'prefiere_chat', 'sin_presupuesto', 'confirmar_capital', 'no_confirma_capital', 'reviso_agenda']
-FASES = ['objetivo', 'capital', 'plazo', 'llamada', 'general']
+TEXTOS = ['apertura', 'pregunta_presupuesto_objetivo_preferente', 'intro_audios', 'pregunta_presupuesto_con_audios', 'pase_a_llamada',
+          'horarios_llamada', 'prefiere_chat', 'sin_presupuesto', 'confirmar_presupuesto', 'no_confirma_presupuesto', 'reviso_agenda']
+FASES = ['objetivo', 'presupuesto', 'plazo', 'llamada', 'general']
 errores = []
 
 
@@ -81,9 +81,9 @@ def main():
             error('contexto.md: la sección "' + s + '" tiene llaves dobles {{ }} (n8n las toma como código)')
     for k in TEXTOS:
         v = T.get(k)
-        opcional = k in ('pregunta_capital_objetivo_preferente',)
+        opcional = k in ('pregunta_presupuesto_objetivo_preferente',)
         if not isinstance(v, str) or (not v.strip() and not opcional) or 'COMPLETAR' in v:
-            if k in ('intro_audios', 'pregunta_capital_con_audios') and not any(x.get('salesbot_audios') for x in cfg.get('vendedores', [])):
+            if k in ('intro_audios', 'pregunta_presupuesto_con_audios') and not any(x.get('salesbot_audios') for x in cfg.get('vendedores', [])):
                 T[k] = v if isinstance(v, str) and 'COMPLETAR' not in v else ''
                 continue
             error(f'textos.json: falta "{k}"')
@@ -113,8 +113,8 @@ def main():
     if faltan_sb:
         print('aviso: sin Salesbot para ' + ', '.join(faltan_sb) + ': esas preguntas salen como texto, sin botones')
     cal = cfg.get('calificacion') or {}
-    num(cfg, 'calificacion.capital_minimo')
-    txt(cfg, 'calificacion.capital_minimo_texto')
+    num(cfg, 'calificacion.presupuesto_minimo')
+    txt(cfg, 'calificacion.presupuesto_minimo_texto')
     seg = cfg.get('seguimientos') or {}
     modo = seg.get('modo', 'TEST')
     if modo not in ('TEST', 'PROD'):
@@ -145,11 +145,11 @@ def main():
     if webhook_nuevo:
         webhook = str(uuid.uuid4())
     for c in ['kommo.pipeline_id', 'kommo.etapas.contacto_inicial', 'kommo.etapas.calificado', 'kommo.etapas.seguimiento_pasivo',
-              'kommo.campos.respuesta_ia', 'kommo.campos.objetivo', 'kommo.campos.capital', 'kommo.campos.notas', 'kommo.campos.calificado']:
+              'kommo.campos.respuesta_ia', 'kommo.campos.objetivo', 'kommo.campos.presupuesto', 'kommo.campos.notas', 'kommo.campos.calificado']:
         num(cfg, c)
 
     # lo que va crudo al prompt no puede tener {{ }} (n8n lo evaluaría como código)
-    for nombre_v, v in [('empresa.nombre', emp), ('empresa.equipo', equipo), ('calificacion.capital_minimo_texto', cal.get('capital_minimo_texto', '')),
+    for nombre_v, v in [('empresa.nombre', emp), ('empresa.equipo', equipo), ('calificacion.presupuesto_minimo_texto', cal.get('presupuesto_minimo_texto', '')),
                         ('textos.json reviso_agenda', T.get('reviso_agenda', ''))]:
         if '{{' in str(v) or '}}' in str(v):
             error(nombre_v + ' tiene llaves dobles {{ }} (n8n las toma como código)')
@@ -158,13 +158,13 @@ def main():
         x = str(x).strip()
         if x.startswith('{nombre}') or x.rstrip('?!. ').endswith('{nombre}'):
             print('aviso: un seguimiento empieza o termina con {nombre}; Meta no aprueba plantillas así: ' + x[:60])
-    for k in ('regex_pregunta_capital', 'regex_pregunta_objetivo', 'regex_objetivo_preferente'):
+    for k in ('regex_pregunta_presupuesto', 'regex_pregunta_objetivo', 'regex_objetivo_preferente'):
         try:
             re.compile(cal.get(k) or '')
         except re.error as e:
             error(f'config: calificacion.{k} no es una expresión regular válida ({e})')
-    if not (cal.get('regex_pregunta_capital') or '').strip():
-        error('config: falta calificacion.regex_pregunta_capital (palabras con las que el bot pregunta el capital, ej. "capital|presupuesto")')
+    if not (cal.get('regex_pregunta_presupuesto') or '').strip():
+        error('config: falta calificacion.regex_pregunta_presupuesto (palabras con las que el bot pregunta el presupuesto, ej. "presupuesto|cuánto")')
 
     if errores:
         print('\nNo se armó el flujo. Faltan datos:')
@@ -179,12 +179,12 @@ def main():
         print(f'webhook_id nuevo guardado en {a.config}: {webhook}')
 
     # ---------- prompt ----------
-    capital_txt = cal['capital_minimo_texto']
+    presupuesto_txt = cal['presupuesto_minimo_texto']
     p = skel
     for s in SECCIONES:
         p = p.replace('[[' + s + ']]', sec[s])
     rep_p = {'[[EMPRESA]]': emp, '[[EMPRESA_MAYUS]]': emp.upper(), '[[EQUIPO_JSON]]': json.dumps(equipo, ensure_ascii=False),
-             '[[ZONA_HORARIA]]': zona, '[[ZONA_HORARIA_JSON]]': json.dumps(zona), '[[CAPITAL_MINIMO_TXT]]': capital_txt,
+             '[[ZONA_HORARIA]]': zona, '[[ZONA_HORARIA_JSON]]': json.dumps(zona), '[[PRESUPUESTO_MINIMO_TXT]]': presupuesto_txt,
              '[[TXT_REVISO_AGENDA]]': T['reviso_agenda']}
     for k, v in rep_p.items():
         p = p.replace(k, v)
@@ -201,9 +201,9 @@ def main():
         '__ETAPA_CALIFICADO__': str(num(cfg, 'kommo.etapas.calificado')),
         '__ETAPA_SEGUIMIENTO_PASIVO__': str(num(cfg, 'kommo.etapas.seguimiento_pasivo')),
         '__CAMPO_RESPUESTA_IA__': str(num(cfg, 'kommo.campos.respuesta_ia')), '__CAMPO_OBJETIVO__': str(num(cfg, 'kommo.campos.objetivo')),
-        '__CAMPO_CAPITAL__': str(num(cfg, 'kommo.campos.capital')), '__CAMPO_NOTAS__': str(num(cfg, 'kommo.campos.notas')),
+        '__CAMPO_PRESUPUESTO__': str(num(cfg, 'kommo.campos.presupuesto')), '__CAMPO_NOTAS__': str(num(cfg, 'kommo.campos.notas')),
         '__CAMPO_CALIFICADO__': str(num(cfg, 'kommo.campos.calificado')),
-        '__WEBHOOK_ID__': webhook, '__CAPITAL_MINIMO__': str(cal['capital_minimo']),
+        '__WEBHOOK_ID__': webhook, '__PRESUPUESTO_MINIMO__': str(cal['presupuesto_minimo']),
         '__HORA_DESDE__': str(desde), '__HORA_HASTA__': str(hasta),
         '__CRON_SEGUIMIENTOS__': (f'* {desde}-{hasta - 1} * * *' if modo == 'TEST' else f'*/15 {desde}-{hasta - 1} * * *'),
         '__PROMPT_SISTEMA__': p,
@@ -221,12 +221,12 @@ def main():
         '__MAPA_AUDIOS_SALESBOT__': J({str(v['id']): v['salesbot_audios'] for v in vend if v.get('salesbot_audios')}),
         '__MAPA_BOTONES_SALESBOT__': J({k: v for k, v in sb.items() if isinstance(v, int) and v > 0}),
         '__ETIQUETAS_BOTONES__': J({str(k).lower(): v for k, v in (cal.get('etiquetas_botones') or {}).items()}),
-        '__ETIQUETAS_CAPITAL_BAJO__': J([str(x).lower() for x in cal.get('etiquetas_capital_bajo') or []]),
-        '__ETIQUETAS_CAPITAL_OK__': J([str(x).lower() for x in cal.get('etiquetas_capital_ok') or []]),
+        '__ETIQUETAS_PRESUPUESTO_BAJO__': J([str(x).lower() for x in cal.get('etiquetas_presupuesto_bajo') or []]),
+        '__ETIQUETAS_PRESUPUESTO_OK__': J([str(x).lower() for x in cal.get('etiquetas_presupuesto_ok') or []]),
         '__ETIQUETA_PREFIERO_CHAT__': J(str(cal.get('etiqueta_prefiero_chat') or '').lower()),
         '__TELEFONOS_PRUEBA__': J(tels), '__BOT_ABIERTO__': J(abierto), '__MODO_SEGUIMIENTOS__': J(modo),
         '__REGEX_OBJETIVO_PREFERENTE__': 'new RegExp(' + J(cal.get('regex_objetivo_preferente') or '(?!)') + ', \'i\')',
-        '__REGEX_PREGUNTA_CAPITAL__': 'new RegExp(' + J(cal.get('regex_pregunta_capital')) + ', \'i\')',
+        '__REGEX_PREGUNTA_PRESUPUESTO__': 'new RegExp(' + J(cal.get('regex_pregunta_presupuesto')) + ', \'i\')',
         '__REGEX_PREGUNTA_OBJETIVO__': 'new RegExp(' + J(cal.get('regex_pregunta_objetivo') or '(?!)') + ', \'i\')',
         '__QUITAR_SIGNOS__': J(bool((cfg.get('estilo') or {}).get('quitar_signos_apertura_y_punto_final', True))),
     }

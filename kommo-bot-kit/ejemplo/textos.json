@@ -1,0 +1,50 @@
+{
+ "_ayuda": "Textos fijos que manda el bot tal cual. {asesor} = nombre del vendedor del lead. En seguimientos, {nombre} = nombre del contacto (si no hay, se saca; nunca al principio ni al final por regla de Meta).",
+ "apertura": "Hola! Te habla {asesor} de Solarix, cualquier consulta la seguimos por acá conmigo\n\nAntes de pasarte precios te hago un par de preguntas rápidas así te recomiendo lo que realmente te sirve\n\nQué buscás con los paneles: bajar la factura de luz, independizarte de la red o solo estás viendo opciones?",
+ "pregunta_presupuesto_objetivo_preferente": "",
+ "intro_audios": "",
+ "pregunta_presupuesto_con_audios": "",
+ "pase_a_llamada": "Perfecto.\n\nPara darte un número real lo mejor es una videollamada de 15 minutos: vemos tu factura y el techo y te paso una propuesta a medida.\n\nCómo preferís seguir?",
+ "horarios_llamada": "Genial, atendemos de lunes a viernes de 9 a 18 hs, decime qué días y horarios te quedan cómodos y lo coordinamos",
+ "prefiere_chat": "Dale, seguimos por acá.\n\nTe cuento rápido: instalamos el equipo completo (paneles, inversor y estructura), hacemos el trámite con la distribuidora y tenés 10 años de garantía en los paneles.\n\nQué duda tenés para arrancar?",
+ "sin_presupuesto": "Entiendo, por ahora no tenemos una opción que entre en ese presupuesto. Si más adelante querés retomarlo escribime y lo vemos!",
+ "confirmar_presupuesto": "Okey, entonces confirmás que contás con al menos USD 3.000 para la instalación si los números te cierran?",
+ "no_confirma_presupuesto": "Perfecto, gracias por avisar! Cuando quieras retomarlo escribime",
+ "reviso_agenda": "Perfecto, reviso agenda y te confirmo en un rato",
+ "seguimientos": {
+  "_ayuda": "cortos = seguimientos 1 a 3 según la pregunta que quedó sin responder. largos = seguimientos 4 a 7, iguales para todos.",
+  "cortos": {
+   "objetivo": [
+    "Pudiste ver lo que te pregunté {nombre}? Es para saber si te conviene un equipo para bajar la factura o uno para independizarte de la red",
+    "Te pregunto porque cambia bastante el equipo: no es lo mismo cubrir parte del consumo que todo. Qué es lo que más te interesa?",
+    "Te dejo la consulta abierta por acá. Con que me digas qué buscás ya te puedo orientar"
+   ],
+   "presupuesto": [
+    "Pudiste ver lo del presupuesto {nombre}? Con un número aproximado me alcanza para recomendarte algo que tenga sentido",
+    "Te aclaro por si te frenó la pregunta: es para no mostrarte opciones que no te sirven. Las instalaciones arrancan desde USD 3.000. Más o menos en qué rango estarías?",
+    "Si me pasás un rango aproximado te armo una propuesta concreta con lo que ahorrarías por mes. Te parece?"
+   ],
+   "plazo": [
+    "Para cuándo estarías pensando instalarlo {nombre}? Ahora, en unos meses o todavía lo estás evaluando, cualquier respuesta me sirve",
+    "Te pregunto porque la agenda de instalaciones se llena con semanas de anticipación. Más o menos para cuándo lo pensás?",
+    "Te dejo esto abierto por acá. Cuando me digas para cuándo lo pensás te paso la mejor opción de este momento"
+   ],
+   "llamada": [
+    "Qué día y horario te queda cómodo {nombre}? Son 15 minutos y te muestro cuánto ahorrarías con tu factura",
+    "Puede ser hoy más tarde, mañana o cuando te quede mejor. Decime un horario y lo reservo",
+    "Decime un día y horario que te quede cómodo y lo coordinamos. Si preferís seguir por acá también podemos"
+   ],
+   "general": [
+    "Te quedó alguna duda {nombre} con lo que te pasé?",
+    "Si querés te lo explico de otra forma o te paso un ejemplo con números reales. Qué te serviría más?",
+    "Te dejo la consulta abierta por acá. Cualquier duda escribime y lo vemos"
+   ]
+  },
+  "largos": [
+   "Hola {nombre}! Te escribe {asesor} de Solarix. Quedó pendiente tu consulta por los paneles y no quería que se te pierda. Seguís con ganas de avanzar?",
+   "Hola {nombre}! {asesor} de Solarix de nuevo. Esta semana tenemos lugar en la agenda de instalaciones. Querés que te pase una propuesta?",
+   "Hola {nombre}! Cómo va? Un dato que nos preguntan mucho: un equipo bien dimensionado se paga en 4 a 6 años y después la energía es casi gratis. Te paso los números para tu casa?",
+   "Hola {nombre}! Te escribo por última vez para no molestarte. Si en algún momento querés retomarlo escribime por acá. Querés que te avise cuando haya alguna promo?"
+  ]
+ }
+}

@@ -271,7 +271,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ text: $json.texto ?? ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }) }}",
+    "jsonBody": "={{ JSON.stringify({ text: $json.texto ?? ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Respuesta: Ajustar').first().json.reply_final) }) }}",
     "options": {
      "batching": {
       "batch": {
@@ -525,7 +525,7 @@
     288
    ],
    "parameters": {
-    "jsonSchemaExample": "{\n  \"reply\": \"Mensaje que se enviará al cliente\",\n  \"qualified\": false,\n  \"missing\": [\n    \"objetivo\",\n    \"presupuesto\",\n    \"cantidad\",\n    \"plazo\"\n  ],\n  \"buttons\": \"\",\n  \"meeting_datetime\": \"\",\n  \"client_timezone\": \"\",\n  \"audio_intro\": \"Frase corta y cálida que invita a escuchar los audios\",\n  \"datos\": {\n    \"objetivo\": \"\",\n    \"presupuesto\": \"\",\n    \"cantidad\": \"\",\n    \"plazo\": \"\",\n    \"pais\": \"\",\n    \"disponibilidad\": \"\"\n  },\n  \"presupuesto_insuficiente\": false,\n  \"capital_corregido\": false\n}"
+    "jsonSchemaExample": "{\n  \"reply\": \"Mensaje que se enviará al cliente\",\n  \"qualified\": false,\n  \"missing\": [\n    \"objetivo\",\n    \"presupuesto\",\n    \"cantidad\",\n    \"plazo\"\n  ],\n  \"buttons\": \"\",\n  \"meeting_datetime\": \"\",\n  \"client_timezone\": \"\",\n  \"audio_intro\": \"Frase corta y cálida que invita a escuchar los audios\",\n  \"datos\": {\n    \"objetivo\": \"\",\n    \"presupuesto\": \"\",\n    \"cantidad\": \"\",\n    \"plazo\": \"\",\n    \"pais\": \"\",\n    \"disponibilidad\": \"\"\n  },\n  \"presupuesto_insuficiente\": false,\n  \"presupuesto_corregido\": false\n}"
    }
   },
   {
@@ -906,22 +906,22 @@
       "status": "={{ (($('Cita: Evaluar disponibilidad').isExecuted && $('Cita: Evaluar disponibilidad').first().json.booked) || (($('Credenciales_Kommo').first().json.data.parseJson()._embedded || {}).tags || []).some(t => t.name === 'llamada_agendada')) ? 'cancelled' : 'active' }}",
       "last_inbound_at": "={{ Number($('new_message').first().json.body[\"message[add][0][created_at]\"]) || Math.floor(Date.now()/1000) }}",
       "last_inbound_msg_id": "={{ $('new_message').first().json.body[\"message[add][0][id]\"] }}",
-      "last_outbound_at": "={{ Math.floor(Date.now()/1000) + ($('Audios: Ajustar respuesta').first().json.audio_mode ? 60 : 0) }}",
+      "last_outbound_at": "={{ Math.floor(Date.now()/1000) + ($('Respuesta: Ajustar').first().json.audio_mode ? 60 : 0) }}",
       "seq_started_at": "={{ Math.floor(Date.now()/1000) }}",
       "followup_3h_sent": "={{ false }}",
       "followup_6h_sent": "={{ false }}",
       "followup_final_sent": "={{ false }}",
       "escalated_to_seller": "={{ false }}",
       "last_client_text": "={{ String($('setText').first().json.text || '').slice(0, 1000) }}",
-      "last_reply": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }}",
-      "last_bot_text": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }}",
+      "last_reply": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Respuesta: Ajustar').first().json.reply_final) }}",
+      "last_bot_text": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Respuesta: Ajustar').first().json.reply_final) }}",
       "missing": "={{ ($('ai').first().json.output.missing || []).join(', ') }}",
       "qualified": "={{ $('ai').first().json.output.qualified === true }}",
       "cancel_reason": "={{ (($('Cita: Evaluar disponibilidad').isExecuted && $('Cita: Evaluar disponibilidad').first().json.booked) || (($('Credenciales_Kommo').first().json.data.parseJson()._embedded || {}).tags || []).some(t => t.name === 'llamada_agendada')) ? 'llamada_agendada' : '' }}",
       "pending_action": "",
       "mode": "seq-v1",
       "fu_step": "={{ 0 }}",
-      "fase": "={{ (() => { const a = $('Audios: Ajustar respuesta').first().json; const o = $('ai').first().json.output || {}; const m = o.missing || []; const k = a.boton_key; if (k === 'objetivo') return 'objetivo'; if (['presupuesto','cantidad','confirmar'].includes(k)) return 'capital'; if (k === 'plazo') return 'plazo'; if (k === 'llamada') return 'llamada'; if (a.primer_contacto) return 'objetivo'; const rep = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : a.reply_final) || ''); const ult = rep.split(/\\n\\s*\\n/).filter(Boolean).pop() || ''; if (/d[ií]as? y horarios?|horarios?|llamad|agend/i.test(ult)) return 'llamada'; if (__REGEX_PREGUNTA_CAPITAL__.test(ult)) return 'capital'; if (/cu[aá]ndo|plazo|arrancar|empezar/i.test(ult)) return 'plazo'; if (__REGEX_PREGUNTA_OBJETIVO__.test(ult)) return 'objetivo'; if (m.includes('objetivo')) return 'objetivo'; if (m.includes('presupuesto')) return 'capital'; if (m.includes('plazo')) return 'plazo'; if (o.qualified === true) return 'llamada'; return 'general'; })() }}",
+      "fase": "={{ (() => { const a = $('Respuesta: Ajustar').first().json; const o = $('ai').first().json.output || {}; const m = o.missing || []; const k = a.boton_key; if (k === 'objetivo') return 'objetivo'; if (['presupuesto','cantidad','confirmar'].includes(k)) return 'presupuesto'; if (k === 'plazo') return 'plazo'; if (k === 'llamada') return 'llamada'; if (a.primer_contacto) return 'objetivo'; const rep = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : a.reply_final) || ''); const ult = rep.split(/\\n\\s*\\n/).filter(Boolean).pop() || ''; if (/d[ií]as? y horarios?|horarios?|llamad|agend/i.test(ult)) return 'llamada'; if (__REGEX_PREGUNTA_PRESUPUESTO__.test(ult)) return 'presupuesto'; if (/cu[aá]ndo|plazo|arrancar|empezar/i.test(ult)) return 'plazo'; if (__REGEX_PREGUNTA_OBJETIVO__.test(ult)) return 'objetivo'; if (m.includes('objetivo')) return 'objetivo'; if (m.includes('presupuesto')) return 'presupuesto'; if (m.includes('plazo')) return 'plazo'; if (o.qualified === true) return 'llamada'; return 'general'; })() }}",
       "nombre": "={{ (() => { try { const c = $('Test: Contacto del lead').first().json || {}; let n = String(c.first_name || c.name || '').trim().split(/\\s+/)[0] || ''; n = n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñü]/g, ''); if (n.length < 2 || n.length > 14 || /cliente|lead|whatsapp|empresa/i.test(n)) return ''; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); } catch (e) { return ''; } })() }}"
      },
      "matchingColumns": [],
@@ -2178,7 +2178,7 @@
      "conditions": [
       {
        "id": "b197322b-a399-4966-a656-1b729d452edb",
-       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.boton_key !== '' && !!(__MAPA_BOTONES_SALESBOT__)[$('Audios: Ajustar respuesta').first().json.boton_key] }}",
+       "leftValue": "={{ $('Respuesta: Ajustar').first().json.boton_key !== '' && !!(__MAPA_BOTONES_SALESBOT__)[$('Respuesta: Ajustar').first().json.boton_key] }}",
        "rightValue": "",
        "operator": {
         "type": "boolean",
@@ -2234,7 +2234,7 @@
   {
    "id": "3e77012f-5adf-4568-951e-7c33a8775bce",
    "name": "Enviar con botones (Salesbot)",
-   "notes": "Lanza el Salesbot de botones según boton_key (config.json salesbots). Si hay audios configurados para el vendedor, en la pregunta de capital manda primero ese Salesbot. Si falla, se envía como texto normal.",
+   "notes": "Lanza el Salesbot de botones según boton_key (config.json salesbots). Si hay audios configurados para el vendedor, en la pregunta de presupuesto manda primero ese Salesbot. Si falla, se envía como texto normal.",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "onError": "continueErrorOutput",
@@ -2258,7 +2258,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify([{ bot_id: ($('Audios: Ajustar respuesta').first().json.audio_mode && (__MAPA_AUDIOS_SALESBOT__)[Number($('Hist: Armar contexto').first().json.sellerId || 0)]) || (__MAPA_BOTONES_SALESBOT__)[$('Audios: Ajustar respuesta').first().json.boton_key], entity_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), entity_type: 2 }]) }}",
+    "jsonBody": "={{ JSON.stringify([{ bot_id: ($('Respuesta: Ajustar').first().json.audio_mode && (__MAPA_AUDIOS_SALESBOT__)[Number($('Hist: Armar contexto').first().json.sellerId || 0)]) || (__MAPA_BOTONES_SALESBOT__)[$('Respuesta: Ajustar').first().json.boton_key], entity_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), entity_type: 2 }]) }}",
     "options": {}
    },
    "credentials": {
@@ -2433,7 +2433,7 @@
     480
    ],
    "parameters": {
-    "jsCode": "// Arma el historial (más antiguo primero) y conserva los datos de setText (text, sellerName, sellerId...).\nconst base = $('setText').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.text && r.role);\nrows.sort((a, b) => Number(a.ts) - Number(b.ts));\nconst historial = rows.map(r => (r.role === 'cliente' ? 'Cliente: ' : 'Vendedor: ') + String(r.text).trim()).join('\\n');\nconst audios_enviados = rows.some(r => r.source === 'audios_asesor');\n// Igual que el bot inbound: los audios del asesor solo van si el objetivo NO es acumular BTC.\nconst textosCliente = rows.filter(r => r.role === 'cliente').map(r => String(r.text)).concat([String(base.text || '')]).join(' ');\nconst objetivo_btc = __REGEX_OBJETIVO_PREFERENTE__.test(textosCliente); // objetivo 'preferente' (config.json)\n// País del cliente por la característica del teléfono (para no preguntárselo).\nconst PREF = [['595','Paraguay','America/Asuncion'],['598','Uruguay','America/Montevideo'],['591','Bolivia','America/La_Paz'],['593','Ecuador','America/Guayaquil'],['506','Costa Rica','America/Costa_Rica'],['507','Panamá','America/Panama'],['502','Guatemala','America/Guatemala'],['503','El Salvador','America/El_Salvador'],['504','Honduras','America/Tegucigalpa'],['505','Nicaragua','America/Managua'],['351','Portugal','Europe/Lisbon'],['54','Argentina','America/Argentina/Buenos_Aires'],['56','Chile','America/Santiago'],['57','Colombia','America/Bogota'],['51','Perú','America/Lima'],['52','México','America/Mexico_City'],['58','Venezuela','America/Caracas'],['55','Brasil','America/Sao_Paulo'],['34','España','Europe/Madrid'],['39','Italia','Europe/Rome'],['1','Estados Unidos / Canadá','America/New_York']];\nlet tel = '';\ntry { const raw = $('Test: Contacto del lead').first().json.data; const cc = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); tel = ((cc.custom_fields_values || []).find(x => x.field_code === 'PHONE') || { values: [] }).values.map(v => String(v.value).replace(/\\D/g, '')).find(Boolean) || ''; } catch (e) {}\nconst hit = tel ? PREF.find(p => tel.startsWith(p[0])) : null;\nconst pais = hit ? hit[1] : '';\nconst zona = hit ? hit[2] : '';\nreturn [{ json: { ...base, historial, audios_enviados, objetivo_btc, pais, zona } }];"
+    "jsCode": "// Arma el historial (más antiguo primero) y conserva los datos de setText (text, sellerName, sellerId...).\nconst base = $('setText').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.text && r.role);\nrows.sort((a, b) => Number(a.ts) - Number(b.ts));\nconst historial = rows.map(r => (r.role === 'cliente' ? 'Cliente: ' : 'Vendedor: ') + String(r.text).trim()).join('\\n');\nconst audios_enviados = rows.some(r => r.source === 'audios_asesor');\n// Si el cliente muestra el objetivo 'preferente' (config.json), no se mandan audios y la pregunta de presupuesto usa su texto propio.\nconst textosCliente = rows.filter(r => r.role === 'cliente').map(r => String(r.text)).concat([String(base.text || '')]).join(' ');\nconst objetivo_preferente = __REGEX_OBJETIVO_PREFERENTE__.test(textosCliente); // objetivo 'preferente' (config.json)\n// País del cliente por la característica del teléfono (para no preguntárselo).\nconst PREF = [['595','Paraguay','America/Asuncion'],['598','Uruguay','America/Montevideo'],['591','Bolivia','America/La_Paz'],['593','Ecuador','America/Guayaquil'],['506','Costa Rica','America/Costa_Rica'],['507','Panamá','America/Panama'],['502','Guatemala','America/Guatemala'],['503','El Salvador','America/El_Salvador'],['504','Honduras','America/Tegucigalpa'],['505','Nicaragua','America/Managua'],['351','Portugal','Europe/Lisbon'],['54','Argentina','America/Argentina/Buenos_Aires'],['56','Chile','America/Santiago'],['57','Colombia','America/Bogota'],['51','Perú','America/Lima'],['52','México','America/Mexico_City'],['58','Venezuela','America/Caracas'],['55','Brasil','America/Sao_Paulo'],['34','España','Europe/Madrid'],['39','Italia','Europe/Rome'],['1','Estados Unidos / Canadá','America/New_York']];\nlet tel = '';\ntry { const raw = $('Test: Contacto del lead').first().json.data; const cc = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); tel = ((cc.custom_fields_values || []).find(x => x.field_code === 'PHONE') || { values: [] }).values.map(v => String(v.value).replace(/\\D/g, '')).find(Boolean) || ''; } catch (e) {}\nconst hit = tel ? PREF.find(p => tel.startsWith(p[0])) : null;\nconst pais = hit ? hit[1] : '';\nconst zona = hit ? hit[2] : '';\nreturn [{ json: { ...base, historial, audios_enviados, objetivo_preferente, pais, zona } }];"
    }
   },
   {
@@ -2446,7 +2446,7 @@
     480
    ],
    "parameters": {
-    "jsCode": "const now = Math.floor(Date.now() / 1000);\nconst chat = $('new_message').first().json.body[\"message[add][0][chat_id]\"];\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst cliente = String($('setText').first().json.text || '').trim();\nconst reply = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) || '').trim();\nconst out = [];\nif (cliente) out.push({ json: { chat_key: chat, lead_id: lead, role: 'cliente', text: cliente.slice(0, 2000), ts: now - 1, source: 'webhook' } });\nif (reply) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: reply.slice(0, 2000), ts: now, source: 'ia' } });\nconst a = $('Audios: Ajustar respuesta').first().json;\nconst ctx = $('Hist: Armar contexto').first().json;\nif (a.audio_mode) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: '[Se enviaron los audios de presentación de ' + (ctx.sellerName || 'el asesor') + ']', ts: now - 0.5, source: 'audios_asesor' } });\nreturn out;"
+    "jsCode": "const now = Math.floor(Date.now() / 1000);\nconst chat = $('new_message').first().json.body[\"message[add][0][chat_id]\"];\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst cliente = String($('setText').first().json.text || '').trim();\nconst reply = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Respuesta: Ajustar').first().json.reply_final) || '').trim();\nconst out = [];\nif (cliente) out.push({ json: { chat_key: chat, lead_id: lead, role: 'cliente', text: cliente.slice(0, 2000), ts: now - 1, source: 'webhook' } });\nif (reply) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: reply.slice(0, 2000), ts: now, source: 'ia' } });\nconst a = $('Respuesta: Ajustar').first().json;\nconst ctx = $('Hist: Armar contexto').first().json;\nif (a.audio_mode) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: '[Se enviaron los audios de presentación de ' + (ctx.sellerName || 'el asesor') + ']', ts: now - 0.5, source: 'audios_asesor' } });\nreturn out;"
    }
   },
   {
@@ -2765,7 +2765,7 @@
     -640
    ],
    "parameters": {
-    "jsCode": "// El cliente propuso día/horario: respuesta fija (textos.json: reviso_agenda) + tarea \"AGENDAR LLAMADA\" en Kommo. La IA se frena acá.\nconst out = $('ai').first().json.output || {};\nconst d = out.datos || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst rawLead = $('Credenciales_Kommo').first().json.data;\nconst lj = typeof rawLead === 'string' ? JSON.parse(rawLead) : (rawLead || {});\nconst resp = Number($('setText').first().json.sellerId || lj.responsible_user_id || 0);\nconst s = v => String(v || '').trim();\nconst lineas = ['AGENDAR LLAMADA', 'Propuso: ' + s(d.disponibilidad)];\nif (s(ctx.pais)) lineas.push('País (por su número): ' + s(ctx.pais) + (ctx.pais !== __PAIS_BASE__ ? ' — ojo con la diferencia horaria' : ''));\nlineas.push('Objetivo: ' + (s(d.objetivo) || '-') + ' | Capital: ' + (s(d.presupuesto) || '-') + ' | Plazo: ' + (s(d.plazo) || '-') + (s(d.cantidad) ? ' | Cantidad: ' + s(d.cantidad) : ''));\nlineas.push('La IA quedó pausada en este chat (stop_ai): seguí vos.');\nreturn [{ json: {\n  lead, resp, booked: true,\n  task_text: lineas.join('\\n'),\n  meeting_ts: Math.floor(Date.now() / 1000) + 1800,\n  old_task_ids: [],\n  reply: __TXT_REVISO_AGENDA__,\n} }];"
+    "jsCode": "// El cliente propuso día/horario: respuesta fija (textos.json: reviso_agenda) + tarea \"AGENDAR LLAMADA\" en Kommo. La IA se frena acá.\nconst out = $('ai').first().json.output || {};\nconst d = out.datos || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst rawLead = $('Credenciales_Kommo').first().json.data;\nconst lj = typeof rawLead === 'string' ? JSON.parse(rawLead) : (rawLead || {});\nconst resp = Number($('setText').first().json.sellerId || lj.responsible_user_id || 0);\nconst s = v => String(v || '').trim();\nconst lineas = ['AGENDAR LLAMADA', 'Propuso: ' + s(d.disponibilidad)];\nif (s(ctx.pais)) lineas.push('País (por su número): ' + s(ctx.pais) + (ctx.pais !== __PAIS_BASE__ ? ' — ojo con la diferencia horaria' : ''));\nlineas.push('Objetivo: ' + (s(d.objetivo) || '-') + ' | Presupuesto: ' + (s(d.presupuesto) || '-') + ' | Plazo: ' + (s(d.plazo) || '-') + (s(d.cantidad) ? ' | Cantidad: ' + s(d.cantidad) : ''));\nlineas.push('La IA quedó pausada en este chat (stop_ai): seguí vos.');\nreturn [{ json: {\n  lead, resp, booked: true,\n  task_text: lineas.join('\\n'),\n  meeting_ts: Math.floor(Date.now() / 1000) + 1800,\n  old_task_ids: [],\n  reply: __TXT_REVISO_AGENDA__,\n} }];"
    }
   },
   {
@@ -2942,7 +2942,7 @@
   },
   {
    "id": "8ded5644-cb86-46a2-a72f-b01180a7425e",
-   "name": "Audios: Ajustar respuesta",
+   "name": "Respuesta: Ajustar",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
    "position": [
@@ -2950,7 +2950,7 @@
     -80
    ],
    "parameters": {
-    "jsCode": "// Ajusta la respuesta de la IA con los textos fijos del negocio (negocio/textos.json) y decide qué botones van.\n// Valores que inserta scripts/armar.py desde config.json y negocio/textos.json:\nconst T = __TEXTOS_FIJOS__;                          // textos fijos (apertura, pase a llamada, etc.)\nconst CAPITAL_MINIMO = __CAPITAL_MINIMO__;           // capital mínimo para calificar\nconst ETIQUETAS = __ETIQUETAS_BOTONES__;             // texto de botón (minúsculas) -> 'objetivo' | 'presupuesto' | 'llamada'\nconst CAPITAL_BAJO = __ETIQUETAS_CAPITAL_BAJO__;     // botones/textos que significan \"no llega al mínimo\"\nconst CAPITAL_OK = __ETIQUETAS_CAPITAL_OK__;         // botones/textos que significan \"llega al mínimo\"\nconst PREFIERO_CHAT = __ETIQUETA_PREFIERO_CHAT__;    // botón \"prefiero seguir por chat\" (minúsculas)\nconst AUDIOS = __MAPA_AUDIOS_SALESBOT__;             // id vendedor -> id del Salesbot que manda sus audios ({} = sin audios)\n\nconst o = $('ai').first().json.output || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst k = ['objetivo','presupuesto','llamada'];\nconst b = String(o.buttons || '').toLowerCase().trim();\nlet kind = '';\nif (k.includes(b)) kind = b; else if (b) kind = ETIQUETAS[b] || ((o.missing || []).find(x => k.includes(x)) || '');\nconst sellerId = Number(ctx.sellerId || 0);\nconst audio_mode = kind === 'presupuesto' && !ctx.audios_enviados && !ctx.objetivo_btc && !!AUDIOS[sellerId];\nlet reply_final = audio_mode\n  ? ((String(o.audio_intro || '').trim() || T.intro_audios) + '\\n\\n' + T.pregunta_capital_con_audios)\n  : String(o.reply || '');\n// PRIMER CONTACTO: bienvenida fija + botones de objetivo.\nconst primerContacto = !String(ctx.historial || '').trim();\nif (primerContacto) {\n  const asesor = ctx.sellerName || 'el equipo';\n  reply_final = T.apertura.split('{asesor}').join(asesor);\n}\n// Mensajes nuestros ya enviados en esta conversación\nconst nuestras = String(ctx.historial || '').split(/\\n(?=(?:Cliente|Vendedor):)/).filter(l => l.startsWith('Vendedor:'));\nconst nuestrasTxt = nuestras.join(' ');\nconst norm = s => String(s || '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst dijo = t => !!t && norm(nuestrasTxt).includes(norm(t).slice(0, 40));\nconst ultimaNuestra = nuestras.length ? nuestras[nuestras.length - 1] : '';\nconst ultimaFue = t => !!t && norm(ultimaNuestra).includes(norm(t).slice(0, 40));\nconst yaPreguntoCapital = __REGEX_PREGUNTA_CAPITAL__.test(nuestrasTxt); // palabras con las que el bot pregunta el capital (config.json)\n// OBJETIVO PREFERENTE (ej. acumular BTC): texto propio para la pregunta de capital\nif (!primerContacto && kind === 'presupuesto' && ctx.objetivo_btc && !audio_mode && !yaPreguntoCapital && T.pregunta_capital_objetivo_preferente) {\n  reply_final = T.pregunta_capital_objetivo_preferente;\n}\n// CAPITAL -> LLAMADA\nconst txt = String(ctx.text || '').toLowerCase().trim();\nconst d = o.datos || {};\nconst yaOfrecioLlamada = dijo(T.pase_a_llamada) || dijo(T.horarios_llamada);\nconst capitalBajo = CAPITAL_BAJO.some(e => txt.includes(e)) || o.presupuesto_insuficiente === true;\nconst capitalOk = CAPITAL_OK.some(e => txt.includes(e)) || (yaPreguntoCapital && !!String(d.presupuesto || '').trim());\nlet boton_key = primerContacto ? 'objetivo' : kind;\nlet perdido = false, max_mensajes = 3, audioFinal = primerContacto ? false : audio_mode;\n// Pedido de llamada por botón o escrito (\"quiero un llamado\", \"me llaman?\", \"agendemos\", etc.)\nconst pideLlamada = /coordinemos llamad|quiero (un |una )?(llamad|llamar|hablar por tel)|(prefiero|mejor|podemos|podr[ií]amos|hagamos|tener) (una |un )?(llamad|videollamad)|me (pod[eé]s |pueden )?llam(ar|an|[aá]s)|ll[aá]mame|llamenme|agend|coordin(ar|emos) (una |un )?(llamad|reuni)|hablemos por (tel|llamad)/.test(txt);\nconst mencionaHorario = /\\d|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[nñ]ana|hoy|tarde|noche|semana/.test(txt);\nconst yaPasoHorarios = dijo(T.horarios_llamada);\nconst prefiereChat = !!PREFIERO_CHAT && txt.includes(PREFIERO_CHAT);\nconst eligioLlamada = pideLlamada || prefiereChat;\nif (!primerContacto && !eligioLlamada && yaPreguntoCapital && !yaOfrecioLlamada && capitalBajo) {\n  reply_final = T.sin_presupuesto;\n  perdido = true; boton_key = ''; audioFinal = false;\n} else if (!primerContacto && !eligioLlamada && yaPreguntoCapital && !yaOfrecioLlamada && capitalOk) {\n  reply_final = T.pase_a_llamada;\n  boton_key = 'llamada'; audioFinal = false;\n} else if (!primerContacto && pideLlamada && !mencionaHorario && !yaPasoHorarios) {\n  reply_final = T.horarios_llamada;\n  boton_key = ''; audioFinal = false;\n} else if (prefiereChat) {\n  reply_final = T.prefiere_chat;\n  boton_key = ''; max_mensajes = 7; audioFinal = false;\n}\nif (yaOfrecioLlamada && boton_key !== 'llamada') boton_key = '';\n// RECUPERAR DESCARTADOS POR CAPITAL: si después de T.sin_presupuesto la persona corrige el capital,\n// se saca el lead de perdido, se corrige el campo de capital y se pide confirmación antes de seguir.\nconst montoEnTexto = (() => { let max = 0; const re = /(\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?)\\s*(k\\b|mil|lucas)?/gi; let mm; while ((mm = re.exec(txt))) { let n = parseFloat(mm[1].replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); if (mm[2]) n *= 1000; if (n > max) max = n; } return max; })();\nlet reabrir = false, capital_corregido = '';\nif (!primerContacto && ultimaFue(T.sin_presupuesto)) {\n  const corrige = !/menos de/.test(txt) && (o.capital_corregido === true || montoEnTexto >= CAPITAL_MINIMO || CAPITAL_OK.some(e => txt.includes(e)));\n  if (corrige) {\n    reply_final = T.confirmar_capital; boton_key = 'confirmar'; perdido = false; reabrir = true;\n    capital_corregido = String(d.presupuesto || ctx.text || '').trim().slice(0, 250);\n  } else {\n    reply_final = ''; boton_key = ''; perdido = true; // sigue descartado: no se responde\n  }\n  audioFinal = false; max_mensajes = 3;\n} else if (!primerContacto && ultimaFue(T.confirmar_capital)) {\n  if (/^(s[ií](?![a-záéíóúñ])|claro|confirmo|lo confirmo|dale|correcto|exacto|obvio|afirmativo|as[ií] es)/.test(txt)) {\n    reply_final = T.pase_a_llamada; boton_key = 'llamada'; perdido = false;\n  } else if (/^no\\b|no por ahora|todav[ií]a no|no tengo|no dispongo/.test(txt)) {\n    reply_final = T.no_confirma_capital; boton_key = ''; perdido = true;\n  } else {\n    reply_final = T.confirmar_capital; boton_key = 'confirmar'; perdido = false;\n  }\n  audioFinal = false; max_mensajes = 3;\n}\nreturn [{ json: { ...$input.first().json, reply_final, audio_mode: audioFinal, primer_contacto: primerContacto, boton_key, perdido, max_mensajes, reabrir, capital_corregido } }];\n"
+    "jsCode": "// Ajusta la respuesta de la IA con los textos fijos del negocio (negocio/textos.json) y decide qué botones van.\n// Valores que inserta scripts/armar.py desde config.json y negocio/textos.json:\nconst T = __TEXTOS_FIJOS__;                          // textos fijos (apertura, pase a llamada, etc.)\nconst PRESUPUESTO_MINIMO = __PRESUPUESTO_MINIMO__;           // presupuesto mínimo para calificar\nconst ETIQUETAS = __ETIQUETAS_BOTONES__;             // texto de botón (minúsculas) -> 'objetivo' | 'presupuesto' | 'llamada'\nconst PRESUPUESTO_BAJO = __ETIQUETAS_PRESUPUESTO_BAJO__;     // botones/textos que significan \"no llega al mínimo\"\nconst PRESUPUESTO_OK = __ETIQUETAS_PRESUPUESTO_OK__;         // botones/textos que significan \"llega al mínimo\"\nconst PREFIERO_CHAT = __ETIQUETA_PREFIERO_CHAT__;    // botón \"prefiero seguir por chat\" (minúsculas)\nconst AUDIOS = __MAPA_AUDIOS_SALESBOT__;             // id vendedor -> id del Salesbot que manda sus audios ({} = sin audios)\n\nconst o = $('ai').first().json.output || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst k = ['objetivo','presupuesto','llamada'];\nconst b = String(o.buttons || '').toLowerCase().trim();\nlet kind = '';\nif (k.includes(b)) kind = b; else if (b) kind = ETIQUETAS[b] || ((o.missing || []).find(x => k.includes(x)) || '');\nconst sellerId = Number(ctx.sellerId || 0);\nconst audio_mode = kind === 'presupuesto' && !ctx.audios_enviados && !ctx.objetivo_preferente && !!AUDIOS[sellerId];\nlet reply_final = audio_mode\n  ? ((String(o.audio_intro || '').trim() || T.intro_audios) + '\\n\\n' + T.pregunta_presupuesto_con_audios)\n  : String(o.reply || '');\n// PRIMER CONTACTO: bienvenida fija + botones de objetivo.\nconst primerContacto = !String(ctx.historial || '').trim();\nif (primerContacto) {\n  const asesor = ctx.sellerName || 'el equipo';\n  reply_final = T.apertura.split('{asesor}').join(asesor);\n}\n// Mensajes nuestros ya enviados en esta conversación\nconst nuestras = String(ctx.historial || '').split(/\\n(?=(?:Cliente|Vendedor):)/).filter(l => l.startsWith('Vendedor:'));\nconst nuestrasTxt = nuestras.join(' ');\nconst norm = s => String(s || '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst dijo = t => !!t && norm(nuestrasTxt).includes(norm(t).slice(0, 40));\nconst ultimaNuestra = nuestras.length ? nuestras[nuestras.length - 1] : '';\nconst ultimaFue = t => !!t && norm(ultimaNuestra).includes(norm(t).slice(0, 40));\nconst yaPreguntoPresupuesto = __REGEX_PREGUNTA_PRESUPUESTO__.test(nuestrasTxt); // palabras con las que el bot pregunta el presupuesto (config.json)\n// OBJETIVO PREFERENTE : texto propio para la pregunta de presupuesto\nif (!primerContacto && kind === 'presupuesto' && ctx.objetivo_preferente && !audio_mode && !yaPreguntoPresupuesto && T.pregunta_presupuesto_objetivo_preferente) {\n  reply_final = T.pregunta_presupuesto_objetivo_preferente;\n}\n// PRESUPUESTO -> LLAMADA\nconst txt = String(ctx.text || '').toLowerCase().trim();\nconst d = o.datos || {};\nconst yaOfrecioLlamada = dijo(T.pase_a_llamada) || dijo(T.horarios_llamada);\nconst presupuestoBajo = PRESUPUESTO_BAJO.some(e => txt.includes(e)) || o.presupuesto_insuficiente === true;\nconst presupuestoOk = PRESUPUESTO_OK.some(e => txt.includes(e)) || (yaPreguntoPresupuesto && !!String(d.presupuesto || '').trim());\nlet boton_key = primerContacto ? 'objetivo' : kind;\nlet perdido = false, max_mensajes = 3, audioFinal = primerContacto ? false : audio_mode;\n// Pedido de llamada por botón o escrito (\"quiero un llamado\", \"me llaman?\", \"agendemos\", etc.)\nconst pideLlamada = /coordinemos llamad|quiero (un |una )?(llamad|llamar|hablar por tel)|(prefiero|mejor|podemos|podr[ií]amos|hagamos|tener) (una |un )?(llamad|videollamad)|me (pod[eé]s |pueden )?llam(ar|an|[aá]s)|ll[aá]mame|llamenme|agend|coordin(ar|emos) (una |un )?(llamad|reuni)|hablemos por (tel|llamad)/.test(txt);\nconst mencionaHorario = /\\d|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[nñ]ana|hoy|tarde|noche|semana/.test(txt);\nconst yaPasoHorarios = dijo(T.horarios_llamada);\nconst prefiereChat = !!PREFIERO_CHAT && txt.includes(PREFIERO_CHAT);\nconst eligioLlamada = pideLlamada || prefiereChat;\nif (!primerContacto && !eligioLlamada && yaPreguntoPresupuesto && !yaOfrecioLlamada && presupuestoBajo) {\n  reply_final = T.sin_presupuesto;\n  perdido = true; boton_key = ''; audioFinal = false;\n} else if (!primerContacto && !eligioLlamada && yaPreguntoPresupuesto && !yaOfrecioLlamada && presupuestoOk) {\n  reply_final = T.pase_a_llamada;\n  boton_key = 'llamada'; audioFinal = false;\n} else if (!primerContacto && pideLlamada && !mencionaHorario && !yaPasoHorarios) {\n  reply_final = T.horarios_llamada;\n  boton_key = ''; audioFinal = false;\n} else if (prefiereChat) {\n  reply_final = T.prefiere_chat;\n  boton_key = ''; max_mensajes = 7; audioFinal = false;\n}\nif (yaOfrecioLlamada && boton_key !== 'llamada') boton_key = '';\n// RECUPERAR DESCARTADOS POR PRESUPUESTO: si después de T.sin_presupuesto la persona corrige el presupuesto,\n// se saca el lead de perdido, se corrige el campo de presupuesto y se pide confirmación antes de seguir.\nconst montoEnTexto = (() => { let max = 0; const re = /(\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?)\\s*(k\\b|mil|lucas)?/gi; let mm; while ((mm = re.exec(txt))) { let n = parseFloat(mm[1].replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); if (mm[2]) n *= 1000; if (n > max) max = n; } return max; })();\nlet reabrir = false, presupuesto_corregido = '';\nif (!primerContacto && ultimaFue(T.sin_presupuesto)) {\n  const corrige = !/menos de/.test(txt) && (o.presupuesto_corregido === true || montoEnTexto >= PRESUPUESTO_MINIMO || PRESUPUESTO_OK.some(e => txt.includes(e)));\n  if (corrige) {\n    reply_final = T.confirmar_presupuesto; boton_key = 'confirmar'; perdido = false; reabrir = true;\n    presupuesto_corregido = String(d.presupuesto || ctx.text || '').trim().slice(0, 250);\n  } else {\n    reply_final = ''; boton_key = ''; perdido = true; // sigue descartado: no se responde\n  }\n  audioFinal = false; max_mensajes = 3;\n} else if (!primerContacto && ultimaFue(T.confirmar_presupuesto)) {\n  if (/^(s[ií](?![a-záéíóúñ])|claro|confirmo|lo confirmo|dale|correcto|exacto|obvio|afirmativo|as[ií] es)/.test(txt)) {\n    reply_final = T.pase_a_llamada; boton_key = 'llamada'; perdido = false;\n  } else if (/^no\\b|no por ahora|todav[ií]a no|no tengo|no dispongo/.test(txt)) {\n    reply_final = T.no_confirma_presupuesto; boton_key = ''; perdido = true;\n  } else {\n    reply_final = T.confirmar_presupuesto; boton_key = 'confirmar'; perdido = false;\n  }\n  audioFinal = false; max_mensajes = 3;\n}\nreturn [{ json: { ...$input.first().json, reply_final, audio_mode: audioFinal, primer_contacto: primerContacto, boton_key, perdido, max_mensajes, reabrir, presupuesto_corregido } }];\n"
    }
   },
   {
@@ -3207,13 +3207,13 @@
     688
    ],
    "parameters": {
-    "jsCode": "// Llena la \"encuesta\" del lead en Kommo con los datos que extrajo la IA.\n// Objetivo (__CAMPO_OBJETIVO__) = objetivo · CAPITAL (__CAMPO_CAPITAL__) = presupuesto (mismos campos que usaba el bot inbound)\n// Notas (__CAMPO_NOTAS__) = resumen, SOLO si está vacía o la escribió la IA (empieza con \"[IA]\") · calificado (__CAMPO_CALIFICADO__) = checkbox\nconst o = $('ai').first().json.output || {};\nconst d = o.datos || {};\nconst clean = v => String(v || '').trim().slice(0, 250);\nlet lead = {};\ntry { const raw = $('Credenciales_Kommo').first().json.data; lead = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); } catch (e) {}\nconst actual = id => { const f = (lead.custom_fields_values || []).find(c => c.field_id === id); return f ? String((f.values || [])[0]?.value ?? '') : ''; };\nconst campos = [];\nif (clean(d.objetivo)) campos.push({ field_id: __CAMPO_OBJETIVO__, values: [{ value: clean(d.objetivo) }] });\nif (clean(d.presupuesto)) campos.push({ field_id: __CAMPO_CAPITAL__, values: [{ value: clean(d.presupuesto) }] });\nconst partes = [];\nif (clean(d.objetivo)) partes.push('Objetivo: ' + clean(d.objetivo));\nif (clean(d.presupuesto)) partes.push('Capital: ' + clean(d.presupuesto));\nif (clean(d.cantidad)) partes.push('Cantidad: ' + clean(d.cantidad));\nif (clean(d.plazo)) partes.push('Plazo: ' + clean(d.plazo));\nconst notasActual = actual(__CAMPO_NOTAS__);\nif (partes.length && (!notasActual.trim() || notasActual.startsWith('[IA]'))) campos.push({ field_id: __CAMPO_NOTAS__, values: [{ value: '[IA] ' + partes.join(' | ') }] });\nif (o.qualified === true) campos.push({ field_id: __CAMPO_CALIFICADO__, values: [{ value: true }] });\nif (!campos.length) return [];\nreturn [{ json: { lead_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), custom_fields_values: campos } }];"
+    "jsCode": "// Llena la \"encuesta\" del lead en Kommo con los datos que extrajo la IA.\n// Objetivo (__CAMPO_OBJETIVO__) = objetivo · PRESUPUESTO (__CAMPO_PRESUPUESTO__) = presupuesto (mismos campos que usaba el bot inbound)\n// Notas (__CAMPO_NOTAS__) = resumen, SOLO si está vacía o la escribió la IA (empieza con \"[IA]\") · calificado (__CAMPO_CALIFICADO__) = checkbox\nconst o = $('ai').first().json.output || {};\nconst d = o.datos || {};\nconst clean = v => String(v || '').trim().slice(0, 250);\nlet lead = {};\ntry { const raw = $('Credenciales_Kommo').first().json.data; lead = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); } catch (e) {}\nconst actual = id => { const f = (lead.custom_fields_values || []).find(c => c.field_id === id); return f ? String((f.values || [])[0]?.value ?? '') : ''; };\nconst campos = [];\nif (clean(d.objetivo)) campos.push({ field_id: __CAMPO_OBJETIVO__, values: [{ value: clean(d.objetivo) }] });\nif (clean(d.presupuesto)) campos.push({ field_id: __CAMPO_PRESUPUESTO__, values: [{ value: clean(d.presupuesto) }] });\nconst partes = [];\nif (clean(d.objetivo)) partes.push('Objetivo: ' + clean(d.objetivo));\nif (clean(d.presupuesto)) partes.push('Presupuesto: ' + clean(d.presupuesto));\nif (clean(d.cantidad)) partes.push('Cantidad: ' + clean(d.cantidad));\nif (clean(d.plazo)) partes.push('Plazo: ' + clean(d.plazo));\nconst notasActual = actual(__CAMPO_NOTAS__);\nif (partes.length && (!notasActual.trim() || notasActual.startsWith('[IA]'))) campos.push({ field_id: __CAMPO_NOTAS__, values: [{ value: '[IA] ' + partes.join(' | ') }] });\nif (o.qualified === true) campos.push({ field_id: __CAMPO_CALIFICADO__, values: [{ value: true }] });\nif (!campos.length) return [];\nreturn [{ json: { lead_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), custom_fields_values: campos } }];"
    }
   },
   {
    "id": "fbca80a0-e11b-4e88-8adc-9831096def81",
    "name": "Encuesta: Actualizar lead",
-   "notes": "Campos: Interes, CAPITAL, Notas ([IA] resumen, sin pisar notas humanas), calificado.",
+   "notes": "Campos: Interes, PRESUPUESTO, Notas ([IA] resumen, sin pisar notas humanas), calificado.",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "onError": "continueRegularOutput",
@@ -3257,7 +3257,7 @@
     304
    ],
    "parameters": {
-    "jsCode": "// Divide la respuesta en varios mensajes cortos (estilo WhatsApp) y suaviza el formato.\nconst src = $('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final;\nconst QUITAR_TILDES = false;   // false = deja las tildes como las escribe la IA\nconst MAX_MENSAJES = Number($('Audios: Ajustar respuesta').first().json.max_mensajes) || 3; // máximo de mensajes por respuesta\nconst LARGO_MAX = 280;        // si un párrafo supera esto, se corta por frases\nlet t = String(src || '').trim();\nif (QUITAR_TILDES) t = t.normalize('NFD').replace(/([aeiouAEIOU])\\u0301/g, '$1').normalize('NFC');\nconst ps = t.split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean);\nlet out = [];\nfor (const p of ps) {\n  if (p.length <= LARGO_MAX) { out.push(p); continue; }\n  const ss = p.split(/(?<=[.!?])\\s+(?=[¿¡A-ZÁÉÍÓÚÑ0-9])/);\n  let cur = '';\n  for (const s of ss) {\n    if (cur && (cur + ' ' + s).length > LARGO_MAX) { out.push(cur); cur = s; }\n    else cur = cur ? cur + ' ' + s : s;\n  }\n  if (cur) out.push(cur);\n}\n// Si quedan demasiados mensajes, juntar el par contiguo más corto (la última parte queda sola)\nwhile (out.length > MAX_MENSAJES) {\n  let best = 0, bl = Infinity;\n  for (let i = 0; i < out.length - 2; i++) { const l = out[i].length + out[i + 1].length; if (l < bl) { bl = l; best = i; } }\n  out.splice(best, 2, out[best] + '\\n\\n' + out[best + 1]);\n}\n// Estilo chat (config.json estilo.quitar_signos_apertura_y_punto_final): sin ¿ ¡ y sin punto final al cerrar cada línea\n// (se mantienen \"...\" y los puntos internos). Mayúsculas y \"!\" quedan como los escribe la IA.\nif (__QUITAR_SIGNOS__) out = out.map(s => s.replace(/[¡¿]/g, '').split('\\n').map(l => l.replace(/(?<!\\.)\\.\\s*$/, '')).join('\\n').trim()).filter(Boolean);\nif (!out.length) out = [String(src || '')];\nreturn [{ json: { ...$input.first().json, partes: out, previas: out.slice(0, -1), ultima: out[out.length - 1] } }];"
+    "jsCode": "// Divide la respuesta en varios mensajes cortos (estilo WhatsApp) y suaviza el formato.\nconst src = $('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Respuesta: Ajustar').first().json.reply_final;\nconst QUITAR_TILDES = false;   // false = deja las tildes como las escribe la IA\nconst MAX_MENSAJES = Number($('Respuesta: Ajustar').first().json.max_mensajes) || 3; // máximo de mensajes por respuesta\nconst LARGO_MAX = 280;        // si un párrafo supera esto, se corta por frases\nlet t = String(src || '').trim();\nif (QUITAR_TILDES) t = t.normalize('NFD').replace(/([aeiouAEIOU])\\u0301/g, '$1').normalize('NFC');\nconst ps = t.split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean);\nlet out = [];\nfor (const p of ps) {\n  if (p.length <= LARGO_MAX) { out.push(p); continue; }\n  const ss = p.split(/(?<=[.!?])\\s+(?=[¿¡A-ZÁÉÍÓÚÑ0-9])/);\n  let cur = '';\n  for (const s of ss) {\n    if (cur && (cur + ' ' + s).length > LARGO_MAX) { out.push(cur); cur = s; }\n    else cur = cur ? cur + ' ' + s : s;\n  }\n  if (cur) out.push(cur);\n}\n// Si quedan demasiados mensajes, juntar el par contiguo más corto (la última parte queda sola)\nwhile (out.length > MAX_MENSAJES) {\n  let best = 0, bl = Infinity;\n  for (let i = 0; i < out.length - 2; i++) { const l = out[i].length + out[i + 1].length; if (l < bl) { bl = l; best = i; } }\n  out.splice(best, 2, out[best] + '\\n\\n' + out[best + 1]);\n}\n// Estilo chat (config.json estilo.quitar_signos_apertura_y_punto_final): sin ¿ ¡ y sin punto final al cerrar cada línea\n// (se mantienen \"...\" y los puntos internos). Mayúsculas y \"!\" quedan como los escribe la IA.\nif (__QUITAR_SIGNOS__) out = out.map(s => s.replace(/[¡¿]/g, '').split('\\n').map(l => l.replace(/(?<!\\.)\\.\\s*$/, '')).join('\\n').trim()).filter(Boolean);\nif (!out.length) out = [String(src || '')];\nreturn [{ json: { ...$input.first().json, partes: out, previas: out.slice(0, -1), ultima: out[out.length - 1] } }];"
    }
   },
   {
@@ -3368,7 +3368,7 @@
   },
   {
    "id": "6b41a699-6b15-419d-8b95-ef693ba66ab9",
-   "name": "Perdido: ¿Capital insuficiente?",
+   "name": "Perdido: ¿Presupuesto insuficiente?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.2,
    "position": [
@@ -3386,7 +3386,7 @@
      "conditions": [
       {
        "id": "cdc6a9eb-d11e-4767-bee2-68edb6024cb2",
-       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.perdido === true }}",
+       "leftValue": "={{ $('Respuesta: Ajustar').first().json.perdido === true }}",
        "rightValue": "",
        "operator": {
         "type": "boolean",
@@ -3427,7 +3427,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: 143, tags_to_add: [{ name: 'descartado_capital' }] }) }}",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: 143, tags_to_add: [{ name: 'descartado_presupuesto' }] }) }}",
     "options": {}
    },
    "credentials": {
@@ -3472,7 +3472,7 @@
   },
   {
    "id": "1e235042-4157-4b83-a548-345f52b009cb",
-   "name": "Reabrir: ¿Corrigió capital?",
+   "name": "Reabrir: ¿Corrigió presupuesto?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.2,
    "position": [
@@ -3490,7 +3490,7 @@
      "conditions": [
       {
        "id": "d315ed8b-d21e-4413-b3de-625de2276241",
-       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.reabrir === true }}",
+       "leftValue": "={{ $('Respuesta: Ajustar').first().json.reabrir === true }}",
        "rightValue": "",
        "operator": {
         "type": "boolean",
@@ -3506,7 +3506,7 @@
   },
   {
    "id": "c53d20ce-9ed9-4e3a-9fbe-7d88eaebc08d",
-   "name": "Reabrir: Sacar de perdido y corregir capital",
+   "name": "Reabrir: Sacar de perdido y corregir presupuesto",
    "notes": "",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -3531,7 +3531,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_CONTACTO_INICIAL__, tags_to_delete: [{ name: 'descartado_capital' }], custom_fields_values: [{ field_id: __CAMPO_CAPITAL__, values: [{ value: $('Audios: Ajustar respuesta').first().json.capital_corregido || 'Corrigió capital' }] }] }) }}",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_CONTACTO_INICIAL__, tags_to_delete: [{ name: 'descartado_presupuesto' }], custom_fields_values: [{ field_id: __CAMPO_PRESUPUESTO__, values: [{ value: $('Respuesta: Ajustar').first().json.presupuesto_corregido || 'Corrigió presupuesto' }] }] }) }}",
     "options": {}
    },
    "credentials": {
@@ -3733,7 +3733,7 @@
    ],
    "parameters": {
     "mode": "runOnceForEachItem",
-    "jsCode": "// Texto de cada seguimiento según la fase del chat (qué pregunta quedó sin responder) y el número de seguimiento.\n// Los textos salen de negocio/textos.json (\"seguimientos\"). {nombre} = nombre del contacto, {asesor} = vendedor del lead.\nconst S = __TEXTOS_SEGUIMIENTO__; // { cortos: { objetivo:[3], capital:[3], plazo:[3], llamada:[3], general:[3] }, largos:[4] }\nconst r = $json;\nconst paso = Number(r.fu_step || 0);\nconst fase = String(r.fase || 'general');\nconst nombre = String(r.nombre || '').trim();\nconst asesor = String(r.seller_name || '').trim() || __TXT_EQUIPO__;\nlet texto;\nif (paso >= 1 && paso <= 3) texto = ((S.cortos || {})[fase] || S.cortos.general)[paso - 1];\nelse texto = S.largos[Math.min(Math.max(paso - 4, 0), S.largos.length - 1)];\ntexto = String(texto || '').replace(/\\s*\\{nombre\\}/g, nombre ? ' ' + nombre : '').split('{asesor}').join(asesor);\nreturn { json: { ...r, output: texto } };\n"
+    "jsCode": "// Texto de cada seguimiento según la fase del chat (qué pregunta quedó sin responder) y el número de seguimiento.\n// Los textos salen de negocio/textos.json (\"seguimientos\"). {nombre} = nombre del contacto, {asesor} = vendedor del lead.\nconst S = __TEXTOS_SEGUIMIENTO__; // { cortos: { objetivo:[3], presupuesto:[3], plazo:[3], llamada:[3], general:[3] }, largos:[4] }\nconst r = $json;\nconst paso = Number(r.fu_step || 0);\nconst fase = String(r.fase || 'general');\nconst nombre = String(r.nombre || '').trim();\nconst asesor = String(r.seller_name || '').trim() || __TXT_EQUIPO__;\nlet texto;\nif (paso >= 1 && paso <= 3) texto = ((S.cortos || {})[fase] || S.cortos.general)[paso - 1];\nelse texto = S.largos[Math.min(Math.max(paso - 4, 0), S.largos.length - 1)];\ntexto = String(texto || '').replace(/\\s*\\{nombre\\}/g, nombre ? ' ' + nombre : '').split('{asesor}').join(asesor);\nreturn { json: { ...r, output: texto } };\n"
    }
   },
   {
@@ -3862,7 +3862,7 @@
    "main": [
     [
      {
-      "node": "Audios: Ajustar respuesta",
+      "node": "Respuesta: Ajustar",
       "type": "main",
       "index": 0
      }
@@ -4511,7 +4511,7 @@
     ]
    ]
   },
-  "Audios: Ajustar respuesta": {
+  "Respuesta: Ajustar": {
    "main": [
     [
      {
@@ -4636,12 +4636,12 @@
       "index": 0
      },
      {
-      "node": "Perdido: ¿Capital insuficiente?",
+      "node": "Perdido: ¿Presupuesto insuficiente?",
       "type": "main",
       "index": 0
      },
      {
-      "node": "Reabrir: ¿Corrigió capital?",
+      "node": "Reabrir: ¿Corrigió presupuesto?",
       "type": "main",
       "index": 0
      }
@@ -4699,7 +4699,7 @@
     ]
    ]
   },
-  "Perdido: ¿Capital insuficiente?": {
+  "Perdido: ¿Presupuesto insuficiente?": {
    "main": [
     [
      {
@@ -4722,11 +4722,11 @@
     ]
    ]
   },
-  "Reabrir: ¿Corrigió capital?": {
+  "Reabrir: ¿Corrigió presupuesto?": {
    "main": [
     [
      {
-      "node": "Reabrir: Sacar de perdido y corregir capital",
+      "node": "Reabrir: Sacar de perdido y corregir presupuesto",
       "type": "main",
       "index": 0
      }

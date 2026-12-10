@@ -1,7 +1,7 @@
 # Contexto de negocio: COMPLETAR NOMBRE DE LA EMPRESA
 
 Reescribí este archivo para cada Kommo. `scripts/armar.py` mete cada sección `## ...` dentro del prompt del bot.
-No cambies los títulos de las secciones. Mirá `ejemplo-coinbox/contexto.md` para ver un caso real completo.
+No cambies los títulos de las secciones. Mirá `ejemplo/contexto.md` (empresa ficticia) para ver un caso completo. Para juntar la información, usá `negocio/CUESTIONARIO.md` con el dueño del negocio.
 Escribí en segunda persona, como instrucciones al bot ("escribís...", "respondé...").
 Cualquier línea que siga diciendo COMPLETAR hace fallar a `armar.py`, a propósito.
 
@@ -16,8 +16,8 @@ COMPLETAR: cómo escribe la persona que el bot representa.
 
 COMPLETAR: en qué orden avanza la charla.
 El saludo y la primera pregunta los manda el sistema (`textos.json` → `apertura`).
-Después: objetivo → capital → plazo → propuesta de llamada.
-Agregá qué no hacer antes de tiempo (por ejemplo, no dar precios antes de saber objetivo y capital).
+Después: objetivo → presupuesto → plazo → propuesta de llamada.
+Agregá qué no hacer antes de tiempo (por ejemplo, no dar precios antes de saber objetivo y presupuesto).
 
 ## CÓMO FUNCIONA LA EMPRESA
 
@@ -32,8 +32,8 @@ Incluí reglas: no inventar precios, promos ni stock; cómo calcular cuántas un
 ## CALIFICACIÓN
 
 COMPLETAR: qué tiene que averiguar el bot, de a una pregunta por vez.
-Los tres datos son fijos en el flujo: objetivo, presupuesto (capital) y plazo. Acá definís qué significa cada uno en este negocio y qué opciones hay.
-Qué hacer si el capital no llega al mínimo (el mínimo se pone en `config.json`).
+Los tres datos son fijos en el flujo: objetivo, presupuesto y plazo. Acá definís qué significa cada uno en este negocio y qué opciones hay.
+Qué hacer si el presupuesto no llega al mínimo (el mínimo se pone en `config.json`).
 Cómo tratar cada objetivo (por ejemplo, uno que no encaja con el producto).
 
 ## CUANDO CALIFICA
@@ -55,8 +55,8 @@ Por ejemplo: no decir que deriva a otra persona, qué responder si le preguntan 
 (Esta sección no va al prompt: describe qué hace el flujo con las etapas de `config.json`. Ajustala si cambiás el embudo.)
 
 - Lead nuevo que escribe: el bot lo atiende en la etapa donde entra.
-- Califica (objetivo + capital ≥ mínimo + plazo): pasa a `etapas.calificado`.
+- Califica (objetivo + presupuesto ≥ mínimo + plazo): pasa a `etapas.calificado`.
 - Propone día u horario: respuesta fija `reviso_agenda`, tarea "AGENDAR LLAMADA" al vendedor, pasa a `etapas.calificado` con etiquetas `agenda_pendiente` y `stop_ai`.
-- Capital menor al mínimo: pasa a Perdido (143) con etiqueta `descartado_capital`. Si después corrige el capital, vuelve a `etapas.contacto_inicial`.
+- Presupuesto menor al mínimo: pasa a Perdido (143) con etiqueta `descartado_presupuesto`. Si después lo corrige, vuelve a `etapas.contacto_inicial`.
 - Un vendedor escribe en el chat: etiqueta `stop_ai` y el bot se calla en ese lead.
 - 7 seguimientos sin respuesta: pasa a `etapas.seguimiento_pasivo` con etiqueta `sin_respuesta_seguimientos`.

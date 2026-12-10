@@ -1,0 +1,113 @@
+{
+ "_ayuda": "EJEMPLO FICTICIO (Solarix, paneles solares). Los IDs son inventados: sirven para ver el formato y para probar armar.py, no para importar.",
+ "nombre_flujo": "Solarix - Bot de ventas",
+ "empresa": {
+  "nombre": "Solarix",
+  "equipo": "Equipo de Solarix",
+  "zona_horaria": "America/Argentina/Buenos_Aires",
+  "pais_base": "Argentina"
+ },
+ "kommo": {
+  "dominio": "solarix-ejemplo.kommo.com",
+  "pipeline_id": 1000001,
+  "etapas": {
+   "contacto_inicial": 2000002,
+   "calificado": 2000003,
+   "seguimiento_pasivo": 2000009
+  },
+  "campos": {
+   "respuesta_ia": 3000001,
+   "objetivo": 3000002,
+   "presupuesto": 3000003,
+   "notas": 3000004,
+   "calificado": 3000005
+  }
+ },
+ "vendedores": [
+  {
+   "id": 4000001,
+   "nombre": "Laura",
+   "salesbot_audios": null
+  },
+  {
+   "id": 4000002,
+   "nombre": "Martín",
+   "salesbot_audios": null
+  }
+ ],
+ "salesbots": {
+  "objetivo": 5001,
+  "presupuesto": 5002,
+  "cantidad": 0,
+  "plazo": 0,
+  "llamada": 5003,
+  "confirmar": 5004
+ },
+ "calificacion": {
+  "presupuesto_minimo": 3000,
+  "presupuesto_minimo_texto": "USD 3.000",
+  "etiquetas_botones": {
+   "bajar la factura": "objetivo",
+   "independizarme de la red": "objetivo",
+   "solo estoy viendo": "objetivo",
+   "menos de usd 3.000": "presupuesto",
+   "usd 3.000 a 8.000": "presupuesto",
+   "más de usd 8.000": "presupuesto"
+  },
+  "etiquetas_presupuesto_bajo": [
+   "menos de usd 3.000",
+   "menos de 3.000",
+   "menos de 3000"
+  ],
+  "etiquetas_presupuesto_ok": [
+   "usd 3.000 a 8.000",
+   "más de usd 8.000",
+   "3.000 a 8.000"
+  ],
+  "etiqueta_prefiero_chat": "prefiero seguir por acá",
+  "regex_objetivo_preferente": "",
+  "regex_pregunta_objetivo": "qué buscás|para qué|factura|independiz",
+  "regex_pregunta_presupuesto": "presupuesto|cuánto (pensás|querés) invertir|rango"
+ },
+ "estilo": {
+  "quitar_signos_apertura_y_punto_final": false
+ },
+ "seguimientos": {
+  "modo": "TEST",
+  "hora_desde": 9,
+  "hora_hasta": 21
+ },
+ "prueba": {
+  "abierto_a_todos": false,
+  "telefonos": [
+   "1155550000"
+  ]
+ },
+ "n8n": {
+  "prefijo_tablas": "",
+  "credenciales": {
+   "kommo_oauth2": {
+    "id": "aaaa1111",
+    "nombre": "Kommo OAuth2"
+   },
+   "kommo_token": {
+    "id": "bbbb2222",
+    "nombre": "Kommo token"
+   },
+   "deepseek": {
+    "id": "cccc3333",
+    "nombre": "DeepSeek"
+   },
+   "openai": {
+    "id": "dddd4444",
+    "nombre": "OpenAI"
+   }
+  },
+  "tablas": {
+   "followups": "tablaFU0001",
+   "historial": "tablaHI0001",
+   "round_robin": "tablaRR0001"
+  },
+  "webhook_id": "00000000-0000-4000-8000-000000000000"
+ }
+}
