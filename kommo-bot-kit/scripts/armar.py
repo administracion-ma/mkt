@@ -78,7 +78,7 @@ def main():
         elif 'COMPLETAR' in sec[s]:
             error(f'contexto.md: la sección "{s}" todavía dice COMPLETAR')
         elif '{{' in sec[s] or '}}' in sec[s]:
-            error(f'contexto.md: la sección "{s}" tiene llaves dobles {{ }} (n8n las toma como código)')
+            error('contexto.md: la sección "' + s + '" tiene llaves dobles {{ }} (n8n las toma como código)')
     for k in TEXTOS:
         v = T.get(k)
         opcional = k in ('pregunta_capital_objetivo_preferente',)
@@ -109,7 +109,7 @@ def main():
         if not isinstance(v.get('id'), int) or v['id'] <= 0 or not str(v.get('nombre', '')).strip():
             error(f'config: vendedores[{i}] necesita id (número de usuario de Kommo) y nombre')
     sb = cfg.get('salesbots') or {}
-    faltan_sb = [k for k in ['objetivo', 'presupuesto', 'plazo', 'llamada'] if not (isinstance(sb.get(k), int) and sb.get(k) > 0)]
+    faltan_sb = [k for k in ['objetivo', 'presupuesto', 'llamada'] if not (isinstance(sb.get(k), int) and sb.get(k) > 0)]
     if faltan_sb:
         print('aviso: sin Salesbot para ' + ', '.join(faltan_sb) + ': esas preguntas salen como texto, sin botones')
     cal = cfg.get('calificacion') or {}
@@ -147,6 +147,24 @@ def main():
     for c in ['kommo.pipeline_id', 'kommo.etapas.contacto_inicial', 'kommo.etapas.calificado', 'kommo.etapas.seguimiento_pasivo',
               'kommo.campos.respuesta_ia', 'kommo.campos.objetivo', 'kommo.campos.capital', 'kommo.campos.notas', 'kommo.campos.calificado']:
         num(cfg, c)
+
+    # lo que va crudo al prompt no puede tener {{ }} (n8n lo evaluaría como código)
+    for nombre_v, v in [('empresa.nombre', emp), ('empresa.equipo', equipo), ('calificacion.capital_minimo_texto', cal.get('capital_minimo_texto', '')),
+                        ('textos.json reviso_agenda', T.get('reviso_agenda', ''))]:
+        if '{{' in str(v) or '}}' in str(v):
+            error(nombre_v + ' tiene llaves dobles {{ }} (n8n las toma como código)')
+    # regla de Meta para plantillas: la variable no puede ir al principio ni al final
+    for i, x in enumerate([y for f in FASES for y in ((S.get('cortos') or {}).get(f) or [])] + list(S.get('largos') or [])):
+        x = str(x).strip()
+        if x.startswith('{nombre}') or x.rstrip('?!. ').endswith('{nombre}'):
+            print('aviso: un seguimiento empieza o termina con {nombre}; Meta no aprueba plantillas así: ' + x[:60])
+    for k in ('regex_pregunta_capital', 'regex_pregunta_objetivo', 'regex_objetivo_preferente'):
+        try:
+            re.compile(cal.get(k) or '')
+        except re.error as e:
+            error(f'config: calificacion.{k} no es una expresión regular válida ({e})')
+    if not (cal.get('regex_pregunta_capital') or '').strip():
+        error('config: falta calificacion.regex_pregunta_capital (palabras con las que el bot pregunta el capital, ej. "capital|presupuesto")')
 
     if errores:
         print('\nNo se armó el flujo. Faltan datos:')
@@ -208,6 +226,9 @@ def main():
         '__ETIQUETA_PREFIERO_CHAT__': J(str(cal.get('etiqueta_prefiero_chat') or '').lower()),
         '__TELEFONOS_PRUEBA__': J(tels), '__BOT_ABIERTO__': J(abierto), '__MODO_SEGUIMIENTOS__': J(modo),
         '__REGEX_OBJETIVO_PREFERENTE__': 'new RegExp(' + J(cal.get('regex_objetivo_preferente') or '(?!)') + ', \'i\')',
+        '__REGEX_PREGUNTA_CAPITAL__': 'new RegExp(' + J(cal.get('regex_pregunta_capital')) + ', \'i\')',
+        '__REGEX_PREGUNTA_OBJETIVO__': 'new RegExp(' + J(cal.get('regex_pregunta_objetivo') or '(?!)') + ', \'i\')',
+        '__QUITAR_SIGNOS__': J(bool((cfg.get('estilo') or {}).get('quitar_signos_apertura_y_punto_final', True))),
     }
 
     def sustituir(x):

@@ -47,7 +47,7 @@ Lo arma un flujo de n8n a partir de una plantilla. Vos completás datos y textos
 - Qué n8n se usa (URL). ¿Ya hay otro bot ahí? Si hay, usar `n8n.prefijo_tablas`.
 - Quiénes son los vendedores.
 - Desde qué teléfono va a probar.
-- Si el negocio no es de venta con calificación (por ejemplo, un bot de administración o soporte), avisá que el flujo está hecho para calificar. Las tres preguntas (objetivo, capital, plazo) están fijas en la lógica: ver "Cambiar la lógica" al final. Acordá el alcance antes de seguir.
+- **Qué tiene que hacer el bot.** El flujo está hecho para *vender calificando*: objetivo, presupuesto ("capital" en el flujo) y plazo, y después propone una llamada. Si el bot tiene que hacer otra cosa (soporte, cobranzas, atención a clientes actuales), avisá que hay que cambiar la lógica (ver "Cambiar la lógica" al final) y acordá el alcance antes de seguir. El nombre de la empresa no dice nada: preguntá.
 
 ### 2. Accesos (sin claves en archivos)
 - **Kommo:** el usuario crea una integración privada y te da acceso al token.
@@ -70,8 +70,8 @@ python3 scripts/kommo_relevar.py
 - Con la salida, completá `kommo.dominio`, `pipeline_id`, `etapas`, `campos` y `vendedores`. Leé `mapa-kommo.md` para saber qué es cada cosa.
 - Si faltan etapas o campos, proponé crearlos. En una cuenta real, **preguntá antes**. Campos: `POST /api/v4/leads/custom_fields`. Etapas: a mano en Kommo.
 - **Salesbots:** los arma el usuario en Kommo (`mapa-kommo.md` explica cómo) y te pasa sus IDs. Sin Salesbots el bot funciona igual, con preguntas en texto.
-- Completá `calificacion`: capital mínimo, textos de botones en minúsculas y `regex_objetivo_preferente` (vacío si no aplica).
-- `prueba.telefonos` = el teléfono de prueba del usuario.
+- Completá `calificacion` y `estilo`. Qué es cada campo: `mapa-kommo.md`, sección Calificación.
+- `prueba.telefonos` = los últimos 10 dígitos del teléfono de prueba del usuario.
 
 ### 4. n8n: credenciales y tablas
 - El usuario crea en n8n las 4 credenciales (tabla en `mapa-kommo.md`) y te pasa los IDs, que salen de la URL de cada una. Van en `n8n.credenciales.*.id`. Los secretos quedan en n8n.
@@ -88,7 +88,7 @@ python3 scripts/kommo_relevar.py
 
 ### 6. Armar e importar (apagado)
 ```
-python3 scripts/armar.py            # lista lo que falta, si falta algo
+python3 scripts/armar.py            # lista lo que falta; la 1.ª vez guarda n8n.webhook_id en config.json
 python3 scripts/n8n.py importar     # lo sube apagado y muestra la URL del webhook
 python3 scripts/n8n.py activar
 ```
@@ -134,10 +134,14 @@ Si `activar` falla, n8n dice qué nodo tiene problemas (por ejemplo, una credenc
 
 - La plantilla es el flujo de Coinbox con los datos sacados.
 - Los nodos con lógica de negocio son:
-  - "Audios: Ajustar respuesta": textos fijos, botones y capital;
-  - "Hist: Armar contexto": historial y país por teléfono;
+  - "Audios: Ajustar respuesta": textos fijos, botones y capital; reconoce pedidos de llamada con frases en español;
+  - "Hist: Armar contexto": historial y país por teléfono (lista de prefijos);
   - "Cita: Evaluar disponibilidad": tarea de agenda;
+  - "Encuesta: Preparar campos": qué datos se guardan en el lead;
+  - "FU: Iniciar secuencia": fase del chat (columna `fase`, con expresiones en español);
   - "FU: Evaluar secuencias" y "FU: Texto del seguimiento": seguimientos;
+  - "Mensajes: Partes": cómo se corta la respuesta en mensajes;
   - el prompt.
+- Los botones solo se usan en objetivo, presupuesto, llamada y confirmar. Para sumar plazo, agregalo a la lista `k` de "Audios".
 - Las tres preguntas de calificación (objetivo, presupuesto, plazo) están en el prompt, en el parser de salida y en "Audios"; cambiarlas implica tocar los tres.
 - Después de cualquier cambio: `armar.py` (revisa la sintaxis de todos los nodos de código), `importar` y probar de nuevo con el paso 8.

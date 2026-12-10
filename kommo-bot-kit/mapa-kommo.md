@@ -65,12 +65,35 @@ Los botones de WhatsApp salen de Salesbots de Kommo, que se arman a mano en Ajus
 | `objetivo` | Qué busca | Acumular BTC / Ingresos en USD / Estoy explorando | 61219 |
 | `presupuesto` | Capital | Menos de 4.500 USD / 4.500 a 10.000 USD / +15.000 USD | 61221 |
 | `cantidad` | Cuántos equipos (opcional) | | 61201 |
-| `plazo` | Cuándo arranca | | 61223 |
+| `plazo` | Cuándo arranca. **Hoy no se usa**: el flujo solo pone botones en objetivo, presupuesto, llamada y confirmar | | 61223 |
 | `llamada` | Seguir por llamada o por chat | Coordinemos llamado / Prefiero hablar acá | 61223 |
 | `confirmar` | Confirmar capital (opcional) | | 61201 |
 
+Puede repetirse un mismo ID en dos claves. En Coinbox, `plazo` y `llamada` comparten el 61223 y `cantidad` y `confirmar` comparten el 61201.
+
 - Si falta un Salesbot, esa pregunta sale como texto sin botones. `armar.py` avisa.
-- Los textos de los botones tienen que coincidir con `calificacion.etiquetas_botones`, `etiquetas_capital_bajo`, `etiquetas_capital_ok` y `etiqueta_prefiero_chat`, siempre en minúsculas. Con eso el flujo reconoce qué tocó el cliente.
+- Los textos de los botones tienen que coincidir con la config, en minúsculas. Con eso el flujo reconoce qué tocó el cliente.
+
+## Calificación → `calificacion` y `estilo`
+
+| Clave | Qué es |
+|---|---|
+| `capital_minimo` / `capital_minimo_texto` | Mínimo para calificar, como número (`4000`) y como lo lee el cliente (`"USD 4.000"`). Si el negocio cobra un abono, es el presupuesto mínimo: el flujo lo llama "capital", pero es el presupuesto del cliente |
+| `etiquetas_botones` | Texto de botón (minúsculas) → qué pregunta respondió. Valores posibles: `"objetivo"`, `"presupuesto"`, `"llamada"` |
+| `etiquetas_capital_bajo` / `etiquetas_capital_ok` | Pedazos de texto que, si aparecen **dentro** del mensaje del cliente, significan "no llega" o "llega" al mínimo. Se comparan como subcadena, en minúsculas. Ej.: `"menos de 4.000"` |
+| `etiqueta_prefiero_chat` | Pedazo del botón "prefiero seguir por chat" (minúsculas) |
+| `regex_pregunta_capital` | Palabras con las que el bot pregunta el capital (expresión regular). Sirve para saber si ya lo preguntó y para elegir los seguimientos de la fase capital. **Obligatoria.** Ej.: `"capital\|presupuesto"` |
+| `regex_pregunta_objetivo` | Palabras de la pregunta de objetivo, para los seguimientos de esa fase. Vacío = se deduce de lo que falta |
+| `regex_objetivo_preferente` | Si el cliente usa estas palabras, en la pregunta de capital se manda `textos.pregunta_capital_objetivo_preferente` y no se mandan audios (en Coinbox: `"btc\|bitcoin\|acumul"`). Vacío = no aplica |
+| `estilo.quitar_signos_apertura_y_punto_final` | `true` saca ¿ ¡ y el punto final de cada línea antes de mandar |
+
+## Otros campos de `config.json`
+
+- `empresa.pais_base`: tiene que estar escrito igual que en la lista de países del nodo "Hist: Armar contexto" (por ejemplo `"Argentina"`, `"México"`, `"España"`). Si el país del cliente es otro, la tarea de agenda avisa la diferencia horaria.
+- `empresa.zona_horaria`: nombre IANA, por ejemplo `"America/Argentina/Buenos_Aires"`. Se usa para el horario de los seguimientos y la hora de las tareas.
+- `prueba.telefonos`: los **últimos 10 dígitos** del número tal como está en Kommo (sin `+`, sin código de país, sin el 9 de celular argentino). El flujo compara con "termina en".
+- `n8n.webhook_id`: lo genera `armar.py` la primera vez y lo guarda en `config.json`. No lo cambies después: es la URL que tiene cargada Kommo.
+- `n8n.tablas.*` y `n8n.workflow_id`: los escribe `scripts/n8n.py`. Son IDs de texto de n8n, por ejemplo `"phZ6R8heMRHvPa6U"`.
 
 ## Webhook
 
@@ -95,9 +118,24 @@ Si en el mismo n8n ya hay otro bot, poné `n8n.prefijo_tablas` (ej. `"admin_"`) 
 
 | Clave | Tipo en n8n | Uso |
 |---|---|---|
-| `kommo_oauth2` | OAuth2 API | Casi todas las llamadas a Kommo (leads, tareas, Salesbot) |
+| `kommo_oauth2` | OAuth2 API (ver abajo) | Casi todas las llamadas a Kommo (leads, tareas, Salesbot) |
 | `kommo_token` | Header Auth (`Authorization: Bearer <token>`) | Mandar mensajes (`talks/{id}/send_message`) y leer el chat |
 | `deepseek` | DeepSeek | Modelo del bot (`deepseek-flash`) |
 | `openai` | OpenAI | Transcribir notas de voz. n8n no deja activar el flujo sin esta credencial |
 
 El ID aparece en la URL al abrir la credencial en n8n (`.../credentials/<ID>`).
+
+### Cómo cargar `kommo_oauth2` en n8n
+
+Credencial "OAuth2 API", Grant Type "Authorization Code":
+
+| Campo | Valor |
+|---|---|
+| Authorization URL | `https://www.kommo.com/oauth` |
+| Access Token URL | `https://SUBDOMINIO.kommo.com/oauth2/access_token` |
+| Client ID / Client Secret | Los de la integración privada de Kommo |
+| Authentication | Body |
+
+- n8n muestra una "OAuth Redirect URL". Esa URL tiene que estar cargada como Redirect URI en la integración de Kommo.
+- Después tocá "Connect" y autorizá con un usuario administrador.
+- Estos valores siguen la documentación de OAuth de Kommo. Si Kommo cambió algo, revisá su documentación.

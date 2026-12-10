@@ -1,5 +1,5 @@
 {
- "_ayuda": "Copiá este archivo como config.json y completalo. Todo número 0 o texto vacío hace fallar a scripts/armar.py, salvo lo marcado como opcional en mapa-kommo.md.",
+ "_ayuda": "Copiá este archivo como config.json y completalo (detalle de cada campo en mapa-kommo.md). Números en 0 o textos vacíos hacen fallar a scripts/armar.py, salvo los opcionales. armar.py escribe acá n8n.webhook_id la primera vez; n8n.py escribe n8n.tablas y n8n.workflow_id.",
  "nombre_flujo": "Bot de ventas - Kommo",
  "empresa": {
   "nombre": "",
@@ -45,7 +45,12 @@
   "etiquetas_capital_bajo": [],
   "etiquetas_capital_ok": [],
   "etiqueta_prefiero_chat": "",
-  "regex_objetivo_preferente": ""
+  "regex_objetivo_preferente": "",
+  "regex_pregunta_objetivo": "",
+  "regex_pregunta_capital": "capital|presupuesto"
+ },
+ "estilo": {
+  "quitar_signos_apertura_y_punto_final": true
  },
  "seguimientos": {
   "modo": "TEST",
