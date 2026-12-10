@@ -1,0 +1,4849 @@
+{
+ "name": "__NOMBRE_FLUJO__",
+ "nodes": [
+  {
+   "id": "4412ad85-a0d6-44cd-a758-22b745f16b17",
+   "name": "ai",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 1.6,
+   "retryOnFail": true,
+   "maxTries": 5,
+   "waitBetweenTries": 5000,
+   "position": [
+    784,
+    80
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.historial ? 'HISTORIAL RECIENTE DE ESTA CONVERSACIÓN (del más antiguo al más reciente):\\n' + $json.historial + '\\n\\nMENSAJE ACTUAL DEL CLIENTE (respondé a este):\\n' : '' }}{{ $json.text }}",
+    "hasOutputParser": true,
+    "options": {
+     "systemMessage": "=__PROMPT_SISTEMA__"
+    }
+   }
+  },
+  {
+   "id": "503be028-a064-4df8-aadf-3f44c70560a7",
+   "name": "Sticky Note1",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -16,
+    0
+   ],
+   "parameters": {
+    "content": "### Traducción de voz a texto",
+    "height": 200,
+    "width": 580,
+    "color": 7
+   }
+  },
+  {
+   "id": "8bb575ba-adc2-4b64-8c54-8c2ad0010620",
+   "name": "setText",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    528,
+    320
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b7aef447-b01e-41b3-948d-e222ef60c3d4",
+       "name": "text",
+       "value": "={{ $json.text || $('new_message').item.json.body[\"message[add][0][text]\"] }}",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "9a61b847-4b1f-4130-bf13-fc852b50aac0",
+   "name": "Sticky Note2",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1216,
+    -384
+   ],
+   "parameters": {
+    "content": "### Respuesta",
+    "height": 200,
+    "width": 360,
+    "color": 7
+   }
+  },
+  {
+   "id": "684ab236-bded-4b86-9023-cd96d0d8b9f9",
+   "name": "new_message",
+   "webhookId": "__WEBHOOK_ID__",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1456,
+    -224
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "__WEBHOOK_ID__",
+    "options": {}
+   }
+  },
+  {
+   "id": "b2ad5235-6eb7-4daf-9247-2a695d86b539",
+   "name": "Credenciales_Kommo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "executeOnce": true,
+   "position": [
+    -880,
+    -224
+   ],
+   "parameters": {
+    "url": "={{ $('new_message').first().json.body[\"account[_links][self]\"] }}/api/v4/{{ $('new_message').first().json.body[\"message[add][0][entity_type]\"] }}s/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}?with=contacts",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "=oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "39c94588-024e-48be-b3bc-96a6164dff94",
+   "name": "Parar la IA",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    -352,
+    -272
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.data.parseJson()._embedded.tags.some(t => t.name === 'stop_ai') }}",
+          "rightValue": 62821670,
+          "operator": {
+           "type": "boolean",
+           "operation": "false",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "no stop_ai tag"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0bcc3230-1c87-428c-89a2-9dcbf21d50aa",
+   "name": "¿Es Voz?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    48,
+    64
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "67b91075-5506-4080-b0ab-8b2712d3e394",
+       "leftValue": "={{ $('new_message').item.json.body[\"message[add][0][attachment][type]\"] }}",
+       "rightValue": "=voice",
+       "operator": {
+        "type": "string",
+        "operation": "equals",
+        "name": "filter.operator.equals"
+       }
+      },
+      {
+       "id": "9d24d05b-5d53-40a6-b9c1-981d399c3e90",
+       "leftValue": "={{ !!$('new_message').item.json.body[\"message[add][0][attachment][link]\"] }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "cb31527d-3fc8-4294-b94e-9600eb4a1a7b",
+   "name": "Extrae Voz",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    32
+   ],
+   "parameters": {
+    "url": "={{ $('new_message').item.json.body[\"message[add][0][attachment][link]\"] }}",
+    "options": {}
+   }
+  },
+  {
+   "id": "36a2ee5e-5161-452c-aa98-10150d515d64",
+   "name": "Mensaje a txt",
+   "type": "@n8n/n8n-nodes-langchain.openAi",
+   "typeVersion": 1.8,
+   "position": [
+    432,
+    32
+   ],
+   "parameters": {
+    "resource": "audio",
+    "operation": "transcribe",
+    "options": {}
+   },
+   "credentials": {
+    "openAiApi": {
+     "id": "__CRED_OPENAI__",
+     "name": "__CRED_OPENAI__"
+    }
+   }
+  },
+  {
+   "id": "30caf662-fda8-4898-9c18-1f7e80e7c3df",
+   "name": "Enviar el mensaje",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2464,
+    96
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/talks/{{ $('new_message').first().json.body[\"message[add][0][talk_id]\"] }}/send_message",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ text: $json.texto ?? ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }) }}",
+    "options": {
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 7500
+      }
+     },
+     "redirect": {
+      "redirect": {}
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "__CRED_KOMMO_TOKEN__",
+     "name": "__CRED_KOMMO_TOKEN__"
+    }
+   }
+  },
+  {
+   "id": "002615e1-8efd-4ded-84b8-63f018091a4b",
+   "name": "Usuarios Kommo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    -672,
+    544
+   ],
+   "parameters": {
+    "url": "https://__KOMMO_DOMINIO__/api/v4/users",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "b16eca69-d58b-4c43-b9a1-33be62308040",
+   "name": "¿Tiene vendedor?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -624,
+    48
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "098d9f5f-aead-4389-b297-e9ea31adfdd4",
+       "leftValue": "={{ $json.data.parseJson().responsible_user_id > 0 }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "ba98362f-4d52-43cf-985c-3aa52eff2f3b",
+   "name": "Elegir vendedor",
+   "notes": "Vendedor por round-robin (RR: Siguiente vendedor). Antes: par/impar por ID de lead.",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.5,
+   "position": [
+    -896,
+    448
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "17b0d48f-09d6-4b4f-bd0c-952ff2f5a784",
+       "name": "sellerId",
+       "value": "={{ $json.rr_seller_id }}",
+       "type": "number"
+      },
+      {
+       "id": "3a57b6d9-6253-4eb6-87e3-f075e3a47566",
+       "name": "sellerName",
+       "value": "={{ $json.rr_seller_name }}",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "712a880c-8210-4366-ad9b-beb97c8460ce",
+   "name": "Asignar vendedor en Kommo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    -672,
+    336
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $json.data.parseJson().id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendBody": true,
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "responsible_user_id",
+       "value": "={{ $json.sellerId }}"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "5a2c307d-6a34-42e5-ad8b-ea9eaf9f45e9",
+   "name": "Mantener datos vendedor",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.5,
+   "position": [
+    -352,
+    368
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "7bcff55c-c531-4c7e-8a7e-5def62897777",
+       "name": "data",
+       "value": "={{ $('Elegir vendedor').item.json.data }}",
+       "type": "string"
+      },
+      {
+       "id": "0e5b0bbc-0763-49b5-b939-35970cde2581",
+       "name": "sellerId",
+       "value": "={{ $('Elegir vendedor').item.json.sellerId }}",
+       "type": "number"
+      },
+      {
+       "id": "77634638-e614-4605-8871-fc44b9de621d",
+       "name": "sellerName",
+       "value": "={{ $('Elegir vendedor').item.json.sellerName }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0f03b842-498f-4387-b1fd-5426625ad854",
+   "name": "Vendedor existente",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.5,
+   "position": [
+    -272,
+    16
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "15750654-ad78-4ac3-af5e-bdeedad197dc",
+       "name": "data",
+       "value": "={{ $json.data }}",
+       "type": "string"
+      },
+      {
+       "id": "6009977f-fe7d-40b1-b4a0-e347869d7bdd",
+       "name": "sellerId",
+       "value": "={{ $json.data.parseJson().responsible_user_id }}",
+       "type": "number"
+      },
+      {
+       "id": "e8274c16-7e3f-4c5b-b672-0b57f5cecc96",
+       "name": "sellerName",
+       "value": "={{ (__MAPA_VENDEDORES__)[$json.data.parseJson().responsible_user_id] || __TXT_EQUIPO__ }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4e4760ba-bbf5-43ec-a62d-aa5f1781a069",
+   "name": "¿Lead autorizado para IA?",
+   "notes": "Mientras config.json tenga prueba.abierto_a_todos = false, el bot solo responde a los teléfonos de prueba.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -656,
+    -224
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "ac9f72a9-5613-4dc0-b443-bae3269a9f28",
+       "leftValue": "={{ (() => { const ABIERTO = __BOT_ABIERTO__; if (ABIERTO) return true; let ph = ''; try { const c = $('Test: Contacto del lead').first().json.data; const cc = typeof c === 'string' ? JSON.parse(c) : c; ph = (cc.custom_fields_values || []).filter(x => x.field_code === 'PHONE').flatMap(x => x.values.map(v => String(v.value).replace(/\\D/g, ''))).join(','); } catch (e) {} const TELS_PRUEBA = __TELEFONOS_PRUEBA__; return TELS_PRUEBA.length > 0 && ph.split(',').some(p => TELS_PRUEBA.some(t => p.endsWith(String(t).replace(/\\D/g, '')))); })() }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "a22c5fcd-d129-4f15-b31e-6347ee6a9d92",
+   "name": "Structured Output Parser",
+   "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+   "typeVersion": 1.3,
+   "position": [
+    976,
+    288
+   ],
+   "parameters": {
+    "jsonSchemaExample": "{\n  \"reply\": \"Mensaje que se enviará al cliente\",\n  \"qualified\": false,\n  \"missing\": [\n    \"objetivo\",\n    \"presupuesto\",\n    \"cantidad\",\n    \"plazo\"\n  ],\n  \"buttons\": \"\",\n  \"meeting_datetime\": \"\",\n  \"client_timezone\": \"\",\n  \"audio_intro\": \"Frase corta y cálida que invita a escuchar los audios\",\n  \"datos\": {\n    \"objetivo\": \"\",\n    \"presupuesto\": \"\",\n    \"cantidad\": \"\",\n    \"plazo\": \"\",\n    \"pais\": \"\",\n    \"disponibilidad\": \"\"\n  },\n  \"presupuesto_insuficiente\": false,\n  \"capital_corregido\": false\n}"
+   }
+  },
+  {
+   "id": "ed084371-055b-4362-b691-9f492f4c2aff",
+   "name": "¿Está calificado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    1120,
+    96
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "e5ccb4bc-d62a-4a0d-a5d5-8dce258c6f62",
+       "leftValue": "={{ $json.output.qualified === true && !$json.perdido && !$json.reabrir }}",
+       "rightValue": "0",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4f090751-fe07-4148-8a7c-7e0efc49fd98",
+   "name": "¿Mensaje entrante?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -1264,
+    -224
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "b463c553-9450-4571-b3ef-2a4e7a8d8d25",
+       "leftValue": "={{ $('new_message').first().json.body[\"message[add][0][type]\"] }}",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       },
+       "rightValue": "incoming"
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "c93d52ad-e8d8-4c69-94ed-0e6e4b50a7eb",
+   "name": "FU: Cancelar secuencia previa",
+   "notes": "Cada mensaje entrante del cliente invalida la secuencia de follow-up anterior de ese lead.",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    -1072,
+    -224
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "cancelled",
+      "cancel_reason": "cliente_respondio",
+      "pending_action": "",
+      "last_inbound_at": "={{ Number($('new_message').first().json.body[\"message[add][0][created_at]\"]) }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_inbound_at",
+       "displayName": "last_inbound_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "5bed9dff-6b6f-4f60-8566-3033f37784f5",
+   "name": "FU: Buscar secuencia (saliente)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "onError": "continueRegularOutput",
+   "position": [
+    -1072,
+    -480
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}"
+      }
+     ]
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "4f51d390-7444-4e85-93d7-334c9553dd1c",
+   "name": "FU: ¿Mensaje humano?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -880,
+    -480
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "f9871630-abfc-4f3d-80e0-e199908335ff",
+       "leftValue": "={{ (() => { const norm = s => String(s || '').toLowerCase().replace(/[¿¡.!,\\s]/g, ''); const t = norm($('new_message').first().json.body[\"message[add][0][text]\"]); const propio = !t || norm($json.last_bot_text).includes(t) || norm($json.last_reply).includes(t); return ['active','sending'].includes($json.status) && !propio && Number($('new_message').first().json.body[\"message[add][0][created_at]\"]) > Number($json.last_outbound_at || 0) + 90; })() }}",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "8f892857-7748-4541-b930-f42fbc47403e",
+   "name": "FU: Cancelar por humano",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    -688,
+    -480
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $json.sequence_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "cancelled",
+      "cancel_reason": "intervencion_humana",
+      "pending_action": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4f5cb1e6-0365-4a6d-9db6-b3bb6fee6eb9",
+   "name": "Mover a Lead calificado",
+   "notes": "",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    1344,
+    -16
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={\n  \"status_id\": __ETAPA_CALIFICADO__,\n  \"pipeline_id\": __PIPELINE_ID__\n}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "a584e675-8204-43bf-8bc2-8bcf886c0f8d",
+   "name": "FU: Iniciar secuencia",
+   "notes": "Crea/reemplaza la secuencia de follow-up del lead ANTES de enviar (sequence_id = id del mensaje entrante). Una fila por lead.",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    1568,
+    96
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "lead_id": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}",
+      "chat_id": "={{ $('new_message').first().json.body[\"message[add][0][chat_id]\"] }}",
+      "talk_id": "={{ String($('new_message').first().json.body[\"message[add][0][talk_id]\"]) }}",
+      "contact_id": "={{ Number($('new_message').first().json.body[\"message[add][0][contact_id]\"]) || 0 }}",
+      "responsible_user_id": "={{ Number($('setText').first().json.sellerId || $('Credenciales_Kommo').first().json.data.parseJson().responsible_user_id || 0) }}",
+      "seller_name": "={{ $('setText').first().json.sellerName || __TXT_EQUIPO__ }}",
+      "sequence_id": "={{ $('new_message').first().json.body[\"message[add][0][id]\"] }}",
+      "sequence_version": "={{ Date.now() }}",
+      "status": "={{ (($('Cita: Evaluar disponibilidad').isExecuted && $('Cita: Evaluar disponibilidad').first().json.booked) || (($('Credenciales_Kommo').first().json.data.parseJson()._embedded || {}).tags || []).some(t => t.name === 'llamada_agendada')) ? 'cancelled' : 'active' }}",
+      "last_inbound_at": "={{ Number($('new_message').first().json.body[\"message[add][0][created_at]\"]) || Math.floor(Date.now()/1000) }}",
+      "last_inbound_msg_id": "={{ $('new_message').first().json.body[\"message[add][0][id]\"] }}",
+      "last_outbound_at": "={{ Math.floor(Date.now()/1000) + ($('Audios: Ajustar respuesta').first().json.audio_mode ? 60 : 0) }}",
+      "seq_started_at": "={{ Math.floor(Date.now()/1000) }}",
+      "followup_3h_sent": "={{ false }}",
+      "followup_6h_sent": "={{ false }}",
+      "followup_final_sent": "={{ false }}",
+      "escalated_to_seller": "={{ false }}",
+      "last_client_text": "={{ String($('setText').first().json.text || '').slice(0, 1000) }}",
+      "last_reply": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }}",
+      "last_bot_text": "={{ ($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) }}",
+      "missing": "={{ ($('ai').first().json.output.missing || []).join(', ') }}",
+      "qualified": "={{ $('ai').first().json.output.qualified === true }}",
+      "cancel_reason": "={{ (($('Cita: Evaluar disponibilidad').isExecuted && $('Cita: Evaluar disponibilidad').first().json.booked) || (($('Credenciales_Kommo').first().json.data.parseJson()._embedded || {}).tags || []).some(t => t.name === 'llamada_agendada')) ? 'llamada_agendada' : '' }}",
+      "pending_action": "",
+      "mode": "seq-v1",
+      "fu_step": "={{ 0 }}",
+      "fase": "={{ (() => { const a = $('Audios: Ajustar respuesta').first().json; const o = $('ai').first().json.output || {}; const m = o.missing || []; const k = a.boton_key; if (k === 'objetivo') return 'objetivo'; if (['presupuesto','cantidad','confirmar'].includes(k)) return 'capital'; if (k === 'plazo') return 'plazo'; if (k === 'llamada') return 'llamada'; if (a.primer_contacto) return 'objetivo'; const rep = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : a.reply_final) || ''); const ult = rep.split(/\\n\\s*\\n/).filter(Boolean).pop() || ''; if (/d[ií]as? y horarios?|horarios?|llamad|agend/i.test(ult)) return 'llamada'; if (/capital|presupuesto|invertir|rango/i.test(ult)) return 'capital'; if (/cu[aá]ndo|plazo|arrancar|empezar/i.test(ult)) return 'plazo'; if (/ingreso pasivo|acumular|por qu[eé] quer[eé]s minar|explorando/i.test(ult)) return 'objetivo'; if (m.includes('objetivo')) return 'objetivo'; if (m.includes('presupuesto')) return 'capital'; if (m.includes('plazo')) return 'plazo'; if (o.qualified === true) return 'llamada'; return 'general'; })() }}",
+      "nombre": "={{ (() => { try { const c = $('Test: Contacto del lead').first().json || {}; let n = String(c.first_name || c.name || '').trim().split(/\\s+/)[0] || ''; n = n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñü]/g, ''); if (n.length < 2 || n.length > 14 || /cliente|lead|whatsapp|empresa/i.test(n)) return ''; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); } catch (e) { return ''; } })() }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "lead_id",
+       "displayName": "lead_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "talk_id",
+       "displayName": "talk_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "contact_id",
+       "displayName": "contact_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "responsible_user_id",
+       "displayName": "responsible_user_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "seller_name",
+       "displayName": "seller_name",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "sequence_id",
+       "displayName": "sequence_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "sequence_version",
+       "displayName": "sequence_version",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_inbound_at",
+       "displayName": "last_inbound_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_inbound_msg_id",
+       "displayName": "last_inbound_msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_outbound_at",
+       "displayName": "last_outbound_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "seq_started_at",
+       "displayName": "seq_started_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_3h_sent",
+       "displayName": "followup_3h_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_6h_sent",
+       "displayName": "followup_6h_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_final_sent",
+       "displayName": "followup_final_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "escalated_to_seller",
+       "displayName": "escalated_to_seller",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_client_text",
+       "displayName": "last_client_text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_reply",
+       "displayName": "last_reply",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_bot_text",
+       "displayName": "last_bot_text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "missing",
+       "displayName": "missing",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "qualified",
+       "displayName": "qualified",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "mode",
+       "displayName": "mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "fu_step",
+       "displayName": "fu_step",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "fase",
+       "displayName": "fase",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "nombre",
+       "displayName": "nombre",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "7dcaa53a-ca19-4edc-876e-f9caa73879d6",
+   "name": "FU: Revisar seguimientos",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    -1456,
+    800
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "__CRON_SEGUIMIENTOS__"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "a7b97afe-9ea2-405a-971a-f51d504cf4aa",
+   "name": "FU: Config",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -1264,
+    800
+   ],
+   "parameters": {
+    "jsCode": "// ================== CONFIG SEGUIMIENTOS ==================\n// MODE = 'TEST': 1 minuto entre seguimientos y el revisor corre cada minuto.\n// ANTES DE PRODUCCIÓN: MODE = 'PROD' y volver el revisor a \"*/15 9-21 * * *\".\nconst MODE = __MODO_SEGUIMIENTOS__; // 'TEST' (1 min entre seguimientos) o 'PROD'\nconst TEST_LEAD_ID = null; // las secuencias solo se crean para chats autorizados en '¿Lead autorizado para IA?'\n\n// gaps[k] = espera antes del seguimiento k+1, contada desde nuestro último mensaje (cada vez más espaciados)\nconst P = MODE === 'TEST'\n  ? { gaps: [45, 45, 45, 45, 45, 45, 45], t_final: 0, gap_fin: 45, min_gap_s: 45, check_every_s: 60 }\n  : { gaps: [1 * 3600, 4 * 3600, 3 * 3600, 1 * 86400, 3 * 86400, 5 * 86400, 10 * 86400], // 1h, 5h, ~22h, día 2, día 5, día 10, día 20\n      t_final: 22 * 3600,     // el 3.º sale cerca del cierre de la ventana de 24 h (22 h después del último mensaje del cliente)\n      gap_fin: 3 * 86400,     // 3 días después del 7.º sin respuesta: pasa a Seguimiento pasivo\n      min_gap_s: 3600, check_every_s: 900 };\n\nreturn [{ json: {\n  mode: MODE,\n  ...P,\n  hora_desde: __HORA_DESDE__, hora_hasta: __HORA_HASTA__, // solo se escribe de 9 a 22 hs (hora Argentina)\n  grace_s: 90,                   // mensajes salientes dentro de 90 s del envío automático = el propio bot\n  window_margin_s: 300,          // no mandar texto libre en los últimos 5 min de la ventana de 24 h\n  pipeline_id: __PIPELINE_ID__,\n  test_lead_id: TEST_LEAD_ID,\n  now: Math.floor(Date.now() / 1000)\n} }];"
+   }
+  },
+  {
+   "id": "2ec791e3-88e8-4744-bef4-5540976d3c22",
+   "name": "FU: Secuencias activas",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    -1072,
+    800
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "status",
+       "keyValue": "active"
+      },
+      {
+       "keyName": "status",
+       "keyValue": "sending"
+      },
+      {
+       "keyName": "status",
+       "keyValue": "escalating"
+      }
+     ]
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "53dc7c87-f8e2-4364-928d-de32ac631d66",
+   "name": "FU: Consultar lead",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    -880,
+    800
+   ],
+   "parameters": {
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $json.lead_id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "419ec437-a410-4793-9a5b-992c11215e3c",
+   "name": "FU: Consultar mensajes del chat",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    -688,
+    800
+   ],
+   "parameters": {
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/events?limit=100&filter[entity]=contact&filter[entity_id]={{ $('FU: Secuencias activas').item.json.contact_id }}&filter[type][]=incoming_chat_message&filter[type][]=outgoing_chat_message&filter[created_at][from]={{ Number($('FU: Secuencias activas').item.json.seq_started_at) - 5 }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "c5d282da-31d9-496e-ba14-f36bab5c7575",
+   "name": "FU: Evaluar secuencias",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -496,
+    800
+   ],
+   "parameters": {
+    "jsCode": "// Decide qué hacer con cada secuencia activa. Una sola acción por lead por ejecución.\n// Regla: si el último mensaje es nuestro y el cliente no contestó, SIEMPRE hay un próximo seguimiento (7 en total, cada vez más espaciados).\nconst cfg = $('FU: Config').first().json;\nconst now = Math.floor(Date.now() / 1000);\nconst rows = $('FU: Secuencias activas').all();\nconst leads = $('FU: Consultar lead').all();\nconst evs = $input.all();\nconst BOT_USER_IDS = [0]; // los envíos de la integración figuran con created_by = 0\nconst SELLERS = __MAPA_VENDEDORES__;\nconst parse = (r) => {\n  if (!r) return null;\n  let b = r.body !== undefined ? r.body : (r.data !== undefined ? r.data : r);\n  if (typeof b === 'string') { try { b = b ? JSON.parse(b) : null; } catch (e) { b = null; } }\n  return b;\n};\nconst out = [];\nconst push = (row, extra) => out.push({ json: { ...row, now, ...extra } });\n\n// Próxima pasada del revisor (solo corre de 9 a 22 hs, hora Argentina)\nconst h = $now.hour, m = $now.minute;\nlet nextRun = now + cfg.check_every_s;\nif (h < cfg.hora_desde) nextRun = Math.floor($now.set({ hour: cfg.hora_desde, minute: 0, second: 0 }).toSeconds());\nelse if (h >= cfg.hora_hasta || (h === cfg.hora_hasta - 1 && m * 60 + cfg.check_every_s >= 3600)) nextRun = Math.floor($now.plus({ days: 1 }).set({ hour: cfg.hora_desde, minute: 0, second: 0 }).toSeconds());\n\nrows.forEach((it, i) => {\n  const row = it.json;\n  if (!row || !row.lead_id) return;\n\n  // Filas trabadas por una ejecución cortada: se recuperan sin reenviar\n  if (row.status !== 'active') {\n    if (now - Number(row.last_outbound_at || 0) > 900) push(row, { action: 'set_status', new_status: row.status === 'sending' ? 'active' : 'escalate_error', reason: 'recuperado_de_' + row.status });\n    return;\n  }\n  const lr = leads[i] ? leads[i].json : null;\n  const code = lr && lr.statusCode;\n  const lead = parse(lr);\n  if (!lead || !lead.id) {\n    if (code === 204 || code === 404) push(row, { action: 'set_status', new_status: 'cancelled', reason: 'lead_no_encontrado' });\n    return; // error temporal de API: se reintenta en la próxima pasada\n  }\n  if (cfg.test_lead_id && Number(lead.id) !== Number(cfg.test_lead_id)) return;\n  if (lead.is_deleted || [142, 143].includes(lead.status_id) || lead.closed_at) return push(row, { action: 'set_status', new_status: 'cancelled', reason: 'lead_cerrado' });\n  if (Number(lead.pipeline_id) !== Number(cfg.pipeline_id)) return push(row, { action: 'set_status', new_status: 'cancelled', reason: 'lead_fuera_del_pipeline' });\n  const tags = (lead._embedded && lead._embedded.tags) || [];\n  if (tags.some(t => t.name === 'stop_ai')) return push(row, { action: 'set_status', new_status: 'cancelled', reason: 'stop_ai' });\n\n  const ev = parse(evs[i] ? evs[i].json : null);\n  const events = (ev && ev._embedded && ev._embedded.events) || [];\n  const lastIn = Number(row.last_inbound_at || 0);\n  const lastOut = Number(row.last_outbound_at || row.seq_started_at || 0);\n  if (events.some(e => e.type === 'incoming_chat_message' && Number(e.created_at) > lastIn)) return push(row, { action: 'set_status', new_status: 'cancelled', reason: 'cliente_respondio' });\n  if (events.some(e => e.type === 'outgoing_chat_message' && !BOT_USER_IDS.includes(Number(e.created_by)) && Number(e.created_at) > lastOut + cfg.grace_s)) return push(row, { action: 'set_status', new_status: 'cancelled', reason: 'intervencion_humana' });\n\n  const li = lastIn || Number(row.seq_started_at);\n  const windowEnd = li + 86400 - cfg.window_margin_s; // ventana de 24 h de WhatsApp\n  const windowOpen = now < windowEnd;\n  const responsible = Number(lead.responsible_user_id || 0);\n  const ctx = { responsible_user_id: responsible, seller_name: SELLERS[responsible] || row.seller_name || __TXT_EQUIPO__, last_inbound_at: li, window_open: windowOpen };\n  if (row.escalated_to_seller) return;\n\n  const step = Number(row.fu_step || 0); // seguimientos ya enviados\n  const G = cfg.gaps;                    // espera antes de cada seguimiento, desde nuestro último mensaje\n  if (step >= G.length) {                // ya salieron los 7: cerrar y pasar a Seguimiento pasivo\n    if (now >= lastOut + cfg.gap_fin) push(row, { ...ctx, action: 'finalizar' });\n    return;\n  }\n  let next = step + 1;\n  if (next <= 3 && !windowOpen) next = 4; // los 3 primeros son texto libre: solo dentro de las 24 h\n  let due = lastOut + G[next - 1];\n  if (next === 3 && cfg.mode !== 'TEST') due = Math.max(due, li + cfg.t_final);\n  // Última oportunidad: la ventana se cierra antes de la próxima pasada -> mandar ahora\n  if (next <= 3 && windowOpen && windowEnd < nextRun + 60 && now >= lastOut + cfg.min_gap_s) due = now;\n  if (now < due) return;\n  if (next >= 4 && !windowOpen) {\n    // Fuera de las 24 h solo se puede con plantilla aprobada (Salesbot). Mientras no esté configurada: tarea al vendedor.\n    return push(row, { ...ctx, action: 'escalate' });\n  }\n  push(row, { ...ctx, action: 'fu', next_step: next });\n});\nreturn out;\n"
+   }
+  },
+  {
+   "id": "80dac76f-b38e-4df0-b2c9-dbaaee32d069",
+   "name": "FU: Acción",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    -304,
+    800
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "6bf863c1-6c91-4567-ab08-c15785072efe",
+          "leftValue": "={{ $json.action === 'fu' }}",
+          "rightValue": "",
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "enviar follow-up"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "6a909210-2756-494e-8683-3bcdb82076ee",
+          "leftValue": "={{ $json.action }}",
+          "rightValue": "escalate",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "escalar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "dd28812a-1fa8-46b0-a341-d4f2dd8a6ee7",
+          "leftValue": "={{ $json.action }}",
+          "rightValue": "set_status",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "cancelar / actualizar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "db1c0a10-40a8-4990-8dd3-452b1f1cf2d7",
+          "leftValue": "={{ $json.action }}",
+          "rightValue": "finalizar",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "finalizar"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "b8319d50-fb6a-44ed-8794-e427ba079109",
+   "name": "FU: Reclamar envío",
+   "notes": "Reserva atómica: solo pasa si la fila sigue con este sequence_id y status=active. Marca el flag ANTES de enviar (nunca duplica).",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": false,
+   "position": [
+    -64,
+    640
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $json.sequence_id }}"
+      },
+      {
+       "keyName": "status",
+       "keyValue": "active"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "sending",
+      "pending_action": "={{ 'fu' + $json.next_step }}",
+      "followup_3h_sent": "={{ $json.action === \"fu1\" ? true : $json.followup_3h_sent === true }}",
+      "followup_6h_sent": "={{ $json.action === \"fu2\" ? true : $json.followup_6h_sent === true }}",
+      "followup_final_sent": "={{ $json.action === \"final\" ? true : $json.followup_final_sent === true }}",
+      "last_outbound_at": "={{ Math.floor(Date.now()/1000) }}",
+      "responsible_user_id": "={{ $json.responsible_user_id }}",
+      "seller_name": "={{ $json.seller_name }}",
+      "fu_step": "={{ $json.next_step }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_3h_sent",
+       "displayName": "followup_3h_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_6h_sent",
+       "displayName": "followup_6h_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "followup_final_sent",
+       "displayName": "followup_final_sent",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_outbound_at",
+       "displayName": "last_outbound_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "responsible_user_id",
+       "displayName": "responsible_user_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "seller_name",
+       "displayName": "seller_name",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "fu_step",
+       "displayName": "fu_step",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "beabbe05-e673-43e3-b5cb-4e8d252e6125",
+   "name": "FU: Enviar follow-up",
+   "notes": "Envía el seguimiento por la integración privada de Kommo (credencial con token).",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    640
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/talks/{{ $('FU: Reclamar envío').item.json.talk_id }}/send_message",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ text: String($json.output || '').trim() }) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "__CRED_KOMMO_TOKEN__",
+     "name": "__CRED_KOMMO_TOKEN__"
+    }
+   }
+  },
+  {
+   "id": "8422e6ee-d1c7-4502-b94b-a41419521cb6",
+   "name": "FU: Registrar envío",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    704,
+    640
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $('FU: Reclamar envío').item.json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $('FU: Reclamar envío').item.json.sequence_id }}"
+      },
+      {
+       "keyName": "status",
+       "keyValue": "sending"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "active",
+      "pending_action": "",
+      "last_bot_text": "={{ String($('FU: Texto del seguimiento').item.json.output || '').trim() }}",
+      "last_outbound_at": "={{ Math.floor(Date.now()/1000) }}",
+      "cancel_reason": "={{ $json.statusCode === undefined ? 'envio_desactivado' : (($json.statusCode >= 200 && $json.statusCode < 300) ? '' : ('error_envio_' + $('FU: Reclamar envío').item.json.pending_action + '_' + $json.statusCode)) }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_bot_text",
+       "displayName": "last_bot_text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_outbound_at",
+       "displayName": "last_outbound_at",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "49529871-4ef1-4056-8a6c-1b34c8f021f9",
+   "name": "FU: Reclamar escalado",
+   "notes": "Reserva atómica del escalado: evita tareas duplicadas.",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    -64,
+    880
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $json.sequence_id }}"
+      },
+      {
+       "keyName": "status",
+       "keyValue": "active"
+      },
+      {
+       "keyName": "escalated_to_seller",
+       "keyValue": "={{ false }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "escalating",
+      "pending_action": "escalate",
+      "escalated_to_seller": "={{ true }}",
+      "responsible_user_id": "={{ $json.responsible_user_id }}",
+      "seller_name": "={{ $json.seller_name }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "escalated_to_seller",
+       "displayName": "escalated_to_seller",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "responsible_user_id",
+       "displayName": "responsible_user_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "seller_name",
+       "displayName": "seller_name",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "9935449c-0d1c-4f48-b26c-58fa41a56d3e",
+   "name": "FU: ¿Tiene responsable?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    160,
+    880
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "eec858bf-2a27-4496-8c34-ec9d44ef678e",
+       "leftValue": "={{ Number($json.responsible_user_id) > 0 }}",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "4317138c-0f11-485d-8609-3325b529e938",
+   "name": "FU: Asignar vendedor (escalado)",
+   "notes": "Solo si el lead no tiene responsable: reparte entre los vendedores de config.json.",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    384,
+    976
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('FU: Reclamar escalado').item.json.lead_id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ responsible_user_id: __IDS_VENDEDORES__[Number($('FU: Reclamar escalado').item.json.lead_id) % __IDS_VENDEDORES__.length] }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "dadaea79-a0b4-4141-9f7f-d593cb6d0671",
+   "name": "FU: Crear tarea de llamada",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    608,
+    880
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://__KOMMO_DOMINIO__/api/v4/tasks",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify([{\n  task_type_id: 1,\n  text: ($('FU: Config').first().json.mode === 'TEST' ? '[TEST] ' : '') + 'Llamar lead sin respuesta. La IA envió seguimientos automáticos por WhatsApp y el cliente no respondió. Último mensaje del cliente: ' + new Date(Number($('FU: Reclamar escalado').item.json.last_inbound_at) * 1000).toLocaleString('es-AR', { timeZone: __ZONA_HORARIA__, hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (hora ' + __ZONA_HORARIA__ + ')' + '. Datos que faltan: ' + ($('FU: Reclamar escalado').item.json.missing || 'ninguno') + '. Coordinar una llamada (todavía no se realizó).',\n  complete_till: Math.floor(Date.now() / 1000) + 2 * 3600,\n  entity_id: Number($('FU: Reclamar escalado').item.json.lead_id),\n  entity_type: 'leads',\n  responsible_user_id: Number($('FU: Reclamar escalado').item.json.responsible_user_id) > 0 ? Number($('FU: Reclamar escalado').item.json.responsible_user_id) : (__IDS_VENDEDORES__[Number($('FU: Reclamar escalado').item.json.lead_id) % __IDS_VENDEDORES__.length])\n}]) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "21dfd616-f10e-47ca-b8c3-29fcb1f8b188",
+   "name": "FU: Marcar escalado",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    832,
+    880
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $('FU: Reclamar escalado').item.json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $('FU: Reclamar escalado').item.json.sequence_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "={{ ($json.statusCode >= 200 && $json.statusCode < 300) ? 'escalated' : 'escalate_error' }}",
+      "pending_action": "",
+      "cancel_reason": "={{ ($json.statusCode >= 200 && $json.statusCode < 300) ? 'sin_respuesta_24h' : ('error_tarea_' + $json.statusCode) }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d2583de9-f13f-4da6-87d9-38656815ea8f",
+   "name": "FU: Actualizar estado",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    -64,
+    1104
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $json.sequence_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "={{ $json.new_status }}",
+      "cancel_reason": "={{ $json.reason }}",
+      "pending_action": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "40008446-7647-4b2f-bcd4-362f2ece1dd0",
+   "name": "Sticky Note FU",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -2176,
+    544
+   ],
+   "parameters": {
+    "content": "## Seguimientos automáticos (FU)\n**Estado:** Data Table `ia_followups` (1 fila por lead).\n\n- Cada respuesta del bot abre una secuencia; cada mensaje del cliente la corta.\n- 7 seguimientos cada vez más espaciados (PROD: 1h, 5h, ~22h, día 2, 5, 10, 20). Textos según la fase del chat (negocio/textos.json).\n- Si escribe una persona del equipo, stop_ai, lead cerrado o fuera del embudo: se cancela.\n- Fuera de la ventana de 24 h de WhatsApp no manda texto libre: crea una tarea (falta conectar plantillas aprobadas).\n- Tras el 7.º sin respuesta: pasa a Seguimiento pasivo.\n\n⚠️ Modo TEST/PROD en **FU: Config** (lo pone scripts/armar.py desde config.json).",
+    "height": 420,
+    "width": 520,
+    "color": 5
+   }
+  },
+  {
+   "id": "aec79bf6-365a-4cdb-b304-6335a1c4553d",
+   "name": "¿Lleva botones?",
+   "notes": "Normaliza output.buttons: acepta la clave (objetivo/presupuesto/cantidad/plazo); si la IA pone el texto de un botón lo mapea; si pone otra cosa no vacía usa el primer dato faltante.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    1792,
+    96
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "b197322b-a399-4966-a656-1b729d452edb",
+       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.boton_key !== '' && !!(__MAPA_BOTONES_SALESBOT__)[$('Audios: Ajustar respuesta').first().json.boton_key] }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "e3f4fac7-6984-4661-bb1d-700a8006ffc7",
+   "name": "Guardar respuesta IA en lead",
+   "notes": "",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "executeOnce": true,
+   "onError": "continueErrorOutput",
+   "position": [
+    2016,
+    -80
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ custom_fields_values: [{ field_id: __CAMPO_RESPUESTA_IA__, values: [{ value: $('Mensajes: Partes').first().json.ultima }] }] }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "3e77012f-5adf-4568-951e-7c33a8775bce",
+   "name": "Enviar con botones (Salesbot)",
+   "notes": "Lanza el Salesbot de botones según boton_key (config.json salesbots). Si hay audios configurados para el vendedor, en la pregunta de capital manda primero ese Salesbot. Si falla, se envía como texto normal.",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueErrorOutput",
+   "position": [
+    2240,
+    -80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://__KOMMO_DOMINIO__/api/v2/salesbot/run",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify([{ bot_id: ($('Audios: Ajustar respuesta').first().json.audio_mode && (__MAPA_AUDIOS_SALESBOT__)[Number($('Hist: Armar contexto').first().json.sellerId || 0)]) || (__MAPA_BOTONES_SALESBOT__)[$('Audios: Ajustar respuesta').first().json.boton_key], entity_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), entity_type: 2 }]) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "86854cfc-4cd4-4a03-8935-46883d721815",
+   "name": "RR: Leer turno",
+   "notes": "Round-robin de vendedores (Data Table ia_round_robin).",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    -1136,
+    448
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_ROUND_ROBIN__",
+     "cachedResultName": "ia_round_robin",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "key",
+       "keyValue": "vendedores"
+      }
+     ]
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "307f38ef-3fd3-4d12-9a60-a8eb1c79ab00",
+   "name": "RR: Siguiente vendedor",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -1136,
+    640
+   ],
+   "parameters": {
+    "jsCode": "// Round-robin real entre vendedores activos. Orden fijo de la lista.\nconst VENDEDORES = __LISTA_VENDEDORES__; // [{ id, name }] desde config.json\nconst row = $input.first().json || {};\nconst last = Number.isInteger(Number(row.last_index)) && row.last_index !== undefined && row.last_index !== null ? Number(row.last_index) : -1;\nconst next = (last + 1) % VENDEDORES.length;\nconst v = VENDEDORES[next];\nreturn [{ json: {\n  data: $('Credenciales_Kommo').first().json.data,\n  rr_index: next,\n  rr_seller_id: v.id,\n  rr_seller_name: v.name,\n} }];"
+   }
+  },
+  {
+   "id": "6deb1697-3b7a-463c-905c-8f44b345a128",
+   "name": "RR: Guardar turno",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "onError": "continueRegularOutput",
+   "position": [
+    -896,
+    640
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_ROUND_ROBIN__",
+     "cachedResultName": "ia_round_robin",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "key",
+       "keyValue": "vendedores"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "key": "vendedores",
+      "last_index": "={{ $json.rr_index }}",
+      "last_seller": "={{ $json.rr_seller_name }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "key",
+       "displayName": "key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_index",
+       "displayName": "last_index",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_seller",
+       "displayName": "last_seller",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c5451556-9e82-4fa4-a8e2-7e0d8494ed04",
+   "name": "Hist: Leer historial",
+   "notes": "Memoria persistente: últimos 20 mensajes del chat (Data Table ia_historial_chat).",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    640,
+    480
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_HISTORIAL__",
+     "cachedResultName": "ia_historial_chat",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "chat_key",
+       "keyValue": "={{ $('new_message').first().json.body[\"message[add][0][chat_id]\"] }}"
+      }
+     ]
+    },
+    "limit": 20,
+    "orderBy": true,
+    "orderByColumn": "ts"
+   }
+  },
+  {
+   "id": "f1a31f48-d153-4593-ba66-79bfef5811a7",
+   "name": "Hist: Armar contexto",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    800,
+    480
+   ],
+   "parameters": {
+    "jsCode": "// Arma el historial (más antiguo primero) y conserva los datos de setText (text, sellerName, sellerId...).\nconst base = $('setText').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.text && r.role);\nrows.sort((a, b) => Number(a.ts) - Number(b.ts));\nconst historial = rows.map(r => (r.role === 'cliente' ? 'Cliente: ' : 'Vendedor: ') + String(r.text).trim()).join('\\n');\nconst audios_enviados = rows.some(r => r.source === 'audios_asesor');\n// Igual que el bot inbound: los audios del asesor solo van si el objetivo NO es acumular BTC.\nconst textosCliente = rows.filter(r => r.role === 'cliente').map(r => String(r.text)).concat([String(base.text || '')]).join(' ');\nconst objetivo_btc = __REGEX_OBJETIVO_PREFERENTE__.test(textosCliente); // objetivo 'preferente' (config.json)\n// País del cliente por la característica del teléfono (para no preguntárselo).\nconst PREF = [['595','Paraguay','America/Asuncion'],['598','Uruguay','America/Montevideo'],['591','Bolivia','America/La_Paz'],['593','Ecuador','America/Guayaquil'],['506','Costa Rica','America/Costa_Rica'],['507','Panamá','America/Panama'],['502','Guatemala','America/Guatemala'],['503','El Salvador','America/El_Salvador'],['504','Honduras','America/Tegucigalpa'],['505','Nicaragua','America/Managua'],['351','Portugal','Europe/Lisbon'],['54','Argentina','America/Argentina/Buenos_Aires'],['56','Chile','America/Santiago'],['57','Colombia','America/Bogota'],['51','Perú','America/Lima'],['52','México','America/Mexico_City'],['58','Venezuela','America/Caracas'],['55','Brasil','America/Sao_Paulo'],['34','España','Europe/Madrid'],['39','Italia','Europe/Rome'],['1','Estados Unidos / Canadá','America/New_York']];\nlet tel = '';\ntry { const raw = $('Test: Contacto del lead').first().json.data; const cc = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); tel = ((cc.custom_fields_values || []).find(x => x.field_code === 'PHONE') || { values: [] }).values.map(v => String(v.value).replace(/\\D/g, '')).find(Boolean) || ''; } catch (e) {}\nconst hit = tel ? PREF.find(p => tel.startsWith(p[0])) : null;\nconst pais = hit ? hit[1] : '';\nconst zona = hit ? hit[2] : '';\nreturn [{ json: { ...base, historial, audios_enviados, objetivo_btc, pais, zona } }];"
+   }
+  },
+  {
+   "id": "4709ab6d-7332-4352-8389-14d78cd37405",
+   "name": "Hist: Preparar filas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1120,
+    480
+   ],
+   "parameters": {
+    "jsCode": "const now = Math.floor(Date.now() / 1000);\nconst chat = $('new_message').first().json.body[\"message[add][0][chat_id]\"];\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst cliente = String($('setText').first().json.text || '').trim();\nconst reply = String(($('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final) || '').trim();\nconst out = [];\nif (cliente) out.push({ json: { chat_key: chat, lead_id: lead, role: 'cliente', text: cliente.slice(0, 2000), ts: now - 1, source: 'webhook' } });\nif (reply) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: reply.slice(0, 2000), ts: now, source: 'ia' } });\nconst a = $('Audios: Ajustar respuesta').first().json;\nconst ctx = $('Hist: Armar contexto').first().json;\nif (a.audio_mode) out.push({ json: { chat_key: chat, lead_id: lead, role: 'vendedor', text: '[Se enviaron los audios de presentación de ' + (ctx.sellerName || 'el asesor') + ']', ts: now - 0.5, source: 'audios_asesor' } });\nreturn out;"
+   }
+  },
+  {
+   "id": "2599e0d4-3bbc-4f5e-8aba-a05e389efa61",
+   "name": "Hist: Guardar mensajes",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "onError": "continueRegularOutput",
+   "position": [
+    1344,
+    480
+   ],
+   "parameters": {
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_HISTORIAL__",
+     "cachedResultName": "ia_historial_chat",
+     "cachedResultUrl": ""
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "chat_key": "={{ $json.chat_key }}",
+      "lead_id": "={{ $json.lead_id }}",
+      "role": "={{ $json.role }}",
+      "text": "={{ $json.text }}",
+      "ts": "={{ $json.ts }}",
+      "source": "={{ $json.source }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "chat_key",
+       "displayName": "chat_key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "lead_id",
+       "displayName": "lead_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "role",
+       "displayName": "role",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "text",
+       "displayName": "text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ts",
+       "displayName": "ts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "source",
+       "displayName": "source",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "93c45dbc-e623-48ee-8741-beb670cb7f0b",
+   "name": "Hist: ¿Follow-up enviado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    928,
+    640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "9407ab23-8b2f-42bf-8c1a-55e6ae607995",
+       "leftValue": "={{ $('FU: Enviar follow-up').item.json.statusCode >= 200 && $('FU: Enviar follow-up').item.json.statusCode < 300 }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "6f95a3e8-5671-4050-a02a-a79654644740",
+   "name": "Hist: Guardar follow-up",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "onError": "continueRegularOutput",
+   "position": [
+    1152,
+    640
+   ],
+   "parameters": {
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_HISTORIAL__",
+     "cachedResultName": "ia_historial_chat",
+     "cachedResultUrl": ""
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "chat_key": "={{ $('FU: Reclamar envío').item.json.chat_id }}",
+      "lead_id": "={{ $('FU: Reclamar envío').item.json.lead_id }}",
+      "role": "vendedor",
+      "text": "={{ String($('FU: Texto del seguimiento').item.json.output || '').trim() }}",
+      "ts": "={{ Math.floor(Date.now()/1000) }}",
+      "source": "={{ 'followup_' + $('FU: Reclamar envío').item.json.pending_action }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "chat_key",
+       "displayName": "chat_key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "lead_id",
+       "displayName": "lead_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "role",
+       "displayName": "role",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "text",
+       "displayName": "text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ts",
+       "displayName": "ts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "source",
+       "displayName": "source",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "41eaf7f4-993d-4b33-954f-6cbefc7d27ac",
+   "name": "Cita: ¿Hay cita?",
+   "notes": "Normaliza output.buttons: acepta la clave (objetivo/presupuesto/cantidad/plazo); si la IA pone el texto de un botón lo mapea; si pone otra cosa no vacía usa el primer dato faltante.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    1568,
+    -640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "9492e5aa-f5bc-4cdd-8a23-496cac0c434d",
+       "leftValue": "={{ !!String((($('ai').first().json.output || {}).datos || {}).disponibilidad || '').trim() && !((($('Credenciales_Kommo').first().json.data.parseJson()._embedded || {}).tags || []).some(t => t.name === 'agenda_pendiente')) }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "35a47730-e98c-463c-b143-f432d0f4802b",
+   "name": "Cita: Tareas del vendedor",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    1792,
+    -640
+   ],
+   "parameters": {
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/tasks?filter[responsible_user_id]={{ Number($('setText').first().json.sellerId || $('Credenciales_Kommo').first().json.data.parseJson().responsible_user_id || 0) }}&filter[is_completed]=0&limit=250",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "9083316b-e09b-488e-8f7b-8568313df84b",
+   "name": "Cita: Evaluar disponibilidad",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2016,
+    -640
+   ],
+   "parameters": {
+    "jsCode": "// El cliente propuso día/horario: respuesta fija (textos.json: reviso_agenda) + tarea \"AGENDAR LLAMADA\" en Kommo. La IA se frena acá.\nconst out = $('ai').first().json.output || {};\nconst d = out.datos || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst lead = Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]);\nconst rawLead = $('Credenciales_Kommo').first().json.data;\nconst lj = typeof rawLead === 'string' ? JSON.parse(rawLead) : (rawLead || {});\nconst resp = Number($('setText').first().json.sellerId || lj.responsible_user_id || 0);\nconst s = v => String(v || '').trim();\nconst lineas = ['AGENDAR LLAMADA', 'Propuso: ' + s(d.disponibilidad)];\nif (s(ctx.pais)) lineas.push('País (por su número): ' + s(ctx.pais) + (ctx.pais !== __PAIS_BASE__ ? ' — ojo con la diferencia horaria' : ''));\nlineas.push('Objetivo: ' + (s(d.objetivo) || '-') + ' | Capital: ' + (s(d.presupuesto) || '-') + ' | Plazo: ' + (s(d.plazo) || '-') + (s(d.cantidad) ? ' | Equipos: ' + s(d.cantidad) : ''));\nlineas.push('La IA quedó pausada en este chat (stop_ai): seguí vos.');\nreturn [{ json: {\n  lead, resp, booked: true,\n  task_text: lineas.join('\\n'),\n  meeting_ts: Math.floor(Date.now() / 1000) + 1800,\n  old_task_ids: [],\n  reply: __TXT_REVISO_AGENDA__,\n} }];"
+   }
+  },
+  {
+   "id": "1c59ae1a-c8ad-4259-8fd5-004884c81d4b",
+   "name": "Cita: ¿Agendada?",
+   "notes": "Normaliza output.buttons: acepta la clave (objetivo/presupuesto/cantidad/plazo); si la IA pone el texto de un botón lo mapea; si pone otra cosa no vacía usa el primer dato faltante.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    2240,
+    -640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "dfc582e0-68c9-4f0d-829e-486c98c70e55",
+       "leftValue": "={{ $json.booked === true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "e8e62a48-5a45-4403-b418-fa7535f3cae7",
+   "name": "Cita: Crear tarea",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    2464,
+    -640
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://__KOMMO_DOMINIO__/api/v4/tasks",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify([{ task_type_id: 1, text: $('Cita: Evaluar disponibilidad').first().json.task_text, complete_till: $('Cita: Evaluar disponibilidad').first().json.meeting_ts, duration: 1800, entity_id: $('Cita: Evaluar disponibilidad').first().json.lead, entity_type: 'leads', responsible_user_id: $('Cita: Evaluar disponibilidad').first().json.resp || undefined }]) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "125d0703-5a73-465f-9432-37b853c3acaa",
+   "name": "Cita: Marcar lead",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    2688,
+    -640
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('Cita: Evaluar disponibilidad').first().json.lead }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_CALIFICADO__, tags_to_add: [{ name: 'agenda_pendiente' }, { name: 'stop_ai' }] }) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "46e87215-6687-4198-9fda-c18234b37829",
+   "name": "Cita: Cerrar tarea anterior",
+   "disabled": true,
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    2912,
+    -640
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "https://__KOMMO_DOMINIO__/api/v4/tasks",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($('Cita: Evaluar disponibilidad').first().json.old_task_ids.map(id => ({ id, is_completed: true, result: { text: 'Reprogramada por el cliente' } }))) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "8ded5644-cb86-46a2-a72f-b01180a7425e",
+   "name": "Audios: Ajustar respuesta",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1008,
+    -80
+   ],
+   "parameters": {
+    "jsCode": "// Ajusta la respuesta de la IA con los textos fijos del negocio (negocio/textos.json) y decide qué botones van.\n// Valores que inserta scripts/armar.py desde config.json y negocio/textos.json:\nconst T = __TEXTOS_FIJOS__;                          // textos fijos (apertura, pase a llamada, etc.)\nconst CAPITAL_MINIMO = __CAPITAL_MINIMO__;           // capital mínimo para calificar\nconst ETIQUETAS = __ETIQUETAS_BOTONES__;             // texto de botón (minúsculas) -> 'objetivo' | 'presupuesto' | 'llamada'\nconst CAPITAL_BAJO = __ETIQUETAS_CAPITAL_BAJO__;     // botones/textos que significan \"no llega al mínimo\"\nconst CAPITAL_OK = __ETIQUETAS_CAPITAL_OK__;         // botones/textos que significan \"llega al mínimo\"\nconst PREFIERO_CHAT = __ETIQUETA_PREFIERO_CHAT__;    // botón \"prefiero seguir por chat\" (minúsculas)\nconst AUDIOS = __MAPA_AUDIOS_SALESBOT__;             // id vendedor -> id del Salesbot que manda sus audios ({} = sin audios)\n\nconst o = $('ai').first().json.output || {};\nconst ctx = $('Hist: Armar contexto').first().json;\nconst k = ['objetivo','presupuesto','llamada'];\nconst b = String(o.buttons || '').toLowerCase().trim();\nlet kind = '';\nif (k.includes(b)) kind = b; else if (b) kind = ETIQUETAS[b] || ((o.missing || []).find(x => k.includes(x)) || '');\nconst sellerId = Number(ctx.sellerId || 0);\nconst audio_mode = kind === 'presupuesto' && !ctx.audios_enviados && !ctx.objetivo_btc && !!AUDIOS[sellerId];\nlet reply_final = audio_mode\n  ? ((String(o.audio_intro || '').trim() || T.intro_audios) + '\\n\\n' + T.pregunta_capital_con_audios)\n  : String(o.reply || '');\n// PRIMER CONTACTO: bienvenida fija + botones de objetivo.\nconst primerContacto = !String(ctx.historial || '').trim();\nif (primerContacto) {\n  const asesor = ctx.sellerName || 'el equipo';\n  reply_final = T.apertura.split('{asesor}').join(asesor);\n}\n// Mensajes nuestros ya enviados en esta conversación\nconst nuestras = String(ctx.historial || '').split(/\\n(?=(?:Cliente|Vendedor):)/).filter(l => l.startsWith('Vendedor:'));\nconst nuestrasTxt = nuestras.join(' ');\nconst norm = s => String(s || '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst dijo = t => !!t && norm(nuestrasTxt).includes(norm(t).slice(0, 40));\nconst ultimaNuestra = nuestras.length ? nuestras[nuestras.length - 1] : '';\nconst ultimaFue = t => !!t && norm(ultimaNuestra).includes(norm(t).slice(0, 40));\nconst yaPreguntoCapital = /capital|presupuesto|rango de inversi/i.test(nuestrasTxt);\n// OBJETIVO PREFERENTE (ej. acumular BTC): texto propio para la pregunta de capital\nif (!primerContacto && kind === 'presupuesto' && ctx.objetivo_btc && !audio_mode && !yaPreguntoCapital && T.pregunta_capital_objetivo_preferente) {\n  reply_final = T.pregunta_capital_objetivo_preferente;\n}\n// CAPITAL -> LLAMADA\nconst txt = String(ctx.text || '').toLowerCase().trim();\nconst d = o.datos || {};\nconst yaOfrecioLlamada = dijo(T.pase_a_llamada) || dijo(T.horarios_llamada);\nconst capitalBajo = CAPITAL_BAJO.some(e => txt.includes(e)) || o.presupuesto_insuficiente === true;\nconst capitalOk = CAPITAL_OK.some(e => txt.includes(e)) || (yaPreguntoCapital && !!String(d.presupuesto || '').trim());\nlet boton_key = primerContacto ? 'objetivo' : kind;\nlet perdido = false, max_mensajes = 3, audioFinal = primerContacto ? false : audio_mode;\n// Pedido de llamada por botón o escrito (\"quiero un llamado\", \"me llaman?\", \"agendemos\", etc.)\nconst pideLlamada = /coordinemos llamad|quiero (un |una )?(llamad|llamar|hablar por tel)|(prefiero|mejor|podemos|podr[ií]amos|hagamos|tener) (una |un )?(llamad|videollamad)|me (pod[eé]s |pueden )?llam(ar|an|[aá]s)|ll[aá]mame|llamenme|agend|coordin(ar|emos) (una |un )?(llamad|reuni)|hablemos por (tel|llamad)/.test(txt);\nconst mencionaHorario = /\\d|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[nñ]ana|hoy|tarde|noche|semana/.test(txt);\nconst yaPasoHorarios = dijo(T.horarios_llamada);\nconst prefiereChat = !!PREFIERO_CHAT && txt.includes(PREFIERO_CHAT);\nconst eligioLlamada = pideLlamada || prefiereChat;\nif (!primerContacto && !eligioLlamada && yaPreguntoCapital && !yaOfrecioLlamada && capitalBajo) {\n  reply_final = T.sin_presupuesto;\n  perdido = true; boton_key = ''; audioFinal = false;\n} else if (!primerContacto && !eligioLlamada && yaPreguntoCapital && !yaOfrecioLlamada && capitalOk) {\n  reply_final = T.pase_a_llamada;\n  boton_key = 'llamada'; audioFinal = false;\n} else if (!primerContacto && pideLlamada && !mencionaHorario && !yaPasoHorarios) {\n  reply_final = T.horarios_llamada;\n  boton_key = ''; audioFinal = false;\n} else if (prefiereChat) {\n  reply_final = T.prefiere_chat;\n  boton_key = ''; max_mensajes = 7; audioFinal = false;\n}\nif (yaOfrecioLlamada && boton_key !== 'llamada') boton_key = '';\n// RECUPERAR DESCARTADOS POR CAPITAL: si después de T.sin_presupuesto la persona corrige el capital,\n// se saca el lead de perdido, se corrige el campo de capital y se pide confirmación antes de seguir.\nconst montoEnTexto = (() => { let max = 0; const re = /(\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?)\\s*(k\\b|mil|lucas)?/gi; let mm; while ((mm = re.exec(txt))) { let n = parseFloat(mm[1].replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); if (mm[2]) n *= 1000; if (n > max) max = n; } return max; })();\nlet reabrir = false, capital_corregido = '';\nif (!primerContacto && ultimaFue(T.sin_presupuesto)) {\n  const corrige = !/menos de/.test(txt) && (o.capital_corregido === true || montoEnTexto >= CAPITAL_MINIMO || CAPITAL_OK.some(e => txt.includes(e)));\n  if (corrige) {\n    reply_final = T.confirmar_capital; boton_key = 'confirmar'; perdido = false; reabrir = true;\n    capital_corregido = String(d.presupuesto || ctx.text || '').trim().slice(0, 250);\n  } else {\n    reply_final = ''; boton_key = ''; perdido = true; // sigue descartado: no se responde\n  }\n  audioFinal = false; max_mensajes = 3;\n} else if (!primerContacto && ultimaFue(T.confirmar_capital)) {\n  if (/^(s[ií](?![a-záéíóúñ])|claro|confirmo|lo confirmo|dale|correcto|exacto|obvio|afirmativo|as[ií] es)/.test(txt)) {\n    reply_final = T.pase_a_llamada; boton_key = 'llamada'; perdido = false;\n  } else if (/^no\\b|no por ahora|todav[ií]a no|no tengo|no dispongo/.test(txt)) {\n    reply_final = T.no_confirma_capital; boton_key = ''; perdido = true;\n  } else {\n    reply_final = T.confirmar_capital; boton_key = 'confirmar'; perdido = false;\n  }\n  audioFinal = false; max_mensajes = 3;\n}\nreturn [{ json: { ...$input.first().json, reply_final, audio_mode: audioFinal, primer_contacto: primerContacto, boton_key, perdido, max_mensajes, reabrir, capital_corregido } }];\n"
+   }
+  },
+  {
+   "id": "80ed9ca6-69af-46f1-9e3d-cec246bcb804",
+   "name": "Test: Contacto del lead",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    -768,
+    -80
+   ],
+   "parameters": {
+    "url": "={{ $('new_message').first().json.body[\"account[_links][self]\"] }}/api/v4/contacts/{{ ($('Credenciales_Kommo').first().json.data.parseJson()._embedded?.contacts || [{}])[0].id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "=oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "d30aeedd-ff1f-4460-a75c-fe6eb05f4325",
+   "name": "Test: Restaurar lead",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -640,
+    -80
+   ],
+   "parameters": {
+    "jsCode": "// Devuelve el lead original (salida de Credenciales_Kommo) para que los nodos siguientes sigan igual.\nreturn [{ json: $('Credenciales_Kommo').first().json }];"
+   }
+  },
+  {
+   "id": "c13e08b3-1479-4371-ad79-14c6cd718fff",
+   "name": "DeepSeek Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+   "typeVersion": 1,
+   "position": [
+    752,
+    288
+   ],
+   "parameters": {
+    "model": "deepseek-flash",
+    "options": {}
+   },
+   "credentials": {
+    "deepSeekApi": {
+     "id": "__CRED_DEEPSEEK__",
+     "name": "__CRED_DEEPSEEK__"
+    }
+   }
+  },
+  {
+   "id": "9bd692b3-dd31-4e94-bdc5-3b641a241028",
+   "name": "¿Es #reset?",
+   "notes": "Solo leads de prueba (ya pasaron el filtro). \"#reset\" reinicia memoria, follow-ups, etiquetas y etapa del lead.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -496,
+    -400
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": false,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "bbc91d47-6cd0-4d2d-aae5-f8f45605be61",
+       "leftValue": "={{ String($('new_message').first().json.body[\"message[add][0][text]\"] || '').trim().toLowerCase() }}",
+       "rightValue": "#reset",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "6b71d7bf-c102-4e70-9caf-edb5656bbb0e",
+   "name": "Reset: Borrar memoria",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    -272,
+    -592
+   ],
+   "parameters": {
+    "operation": "deleteRows",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_HISTORIAL__",
+     "cachedResultName": "ia_historial_chat",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "chat_key",
+       "keyValue": "={{ $('new_message').first().json.body[\"message[add][0][chat_id]\"] }}"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "45ab32b1-a417-41ab-9306-07740476c7e3",
+   "name": "Reset: Borrar follow-ups",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    -64,
+    -592
+   ],
+   "parameters": {
+    "operation": "deleteRows",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "476787aa-bed2-44f1-b93a-bcc07ad209ea",
+   "name": "Reset: Limpiar lead en Kommo",
+   "notes": "Vuelve a PRUEBA IA, quita etiquetas llamada_agendada / stop_ai y vacía \"Respuesta IA\".",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "executeOnce": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    176,
+    -592
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_CONTACTO_INICIAL__, tags_to_delete: [{ name: 'llamada_agendada' }, { name: 'agenda_pendiente' }, { name: 'stop_ai' }], custom_fields_values: [{ field_id: __CAMPO_RESPUESTA_IA__, values: [{ value: '' }] }] }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "933e227c-0b97-4ba2-946e-7f6edb2c1b0f",
+   "name": "Reset: Confirmar al tester",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "executeOnce": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    384,
+    -592
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/talks/{{ $('new_message').first().json.body[\"message[add][0][talk_id]\"] }}/send_message",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ text: 'Listo, conversación reiniciada. Escribí \"Hola\" para empezar de nuevo.' }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "__CRED_KOMMO_TOKEN__",
+     "name": "__CRED_KOMMO_TOKEN__"
+    }
+   }
+  },
+  {
+   "id": "5295f043-f8cf-41c3-b563-07611150f93a",
+   "name": "Encuesta: Preparar campos",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "onError": "continueRegularOutput",
+   "position": [
+    1120,
+    688
+   ],
+   "parameters": {
+    "jsCode": "// Llena la \"encuesta\" del lead en Kommo con los datos que extrajo la IA.\n// Objetivo (__CAMPO_OBJETIVO__) = objetivo · CAPITAL (__CAMPO_CAPITAL__) = presupuesto (mismos campos que usaba el bot inbound)\n// Notas (__CAMPO_NOTAS__) = resumen, SOLO si está vacía o la escribió la IA (empieza con \"[IA]\") · calificado (__CAMPO_CALIFICADO__) = checkbox\nconst o = $('ai').first().json.output || {};\nconst d = o.datos || {};\nconst clean = v => String(v || '').trim().slice(0, 250);\nlet lead = {};\ntry { const raw = $('Credenciales_Kommo').first().json.data; lead = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); } catch (e) {}\nconst actual = id => { const f = (lead.custom_fields_values || []).find(c => c.field_id === id); return f ? String((f.values || [])[0]?.value ?? '') : ''; };\nconst campos = [];\nif (clean(d.objetivo)) campos.push({ field_id: __CAMPO_OBJETIVO__, values: [{ value: clean(d.objetivo) }] });\nif (clean(d.presupuesto)) campos.push({ field_id: __CAMPO_CAPITAL__, values: [{ value: clean(d.presupuesto) }] });\nconst partes = [];\nif (clean(d.objetivo)) partes.push('Objetivo: ' + clean(d.objetivo));\nif (clean(d.presupuesto)) partes.push('Capital: ' + clean(d.presupuesto));\nif (clean(d.cantidad)) partes.push('Equipos: ' + clean(d.cantidad));\nif (clean(d.plazo)) partes.push('Plazo: ' + clean(d.plazo));\nconst notasActual = actual(__CAMPO_NOTAS__);\nif (partes.length && (!notasActual.trim() || notasActual.startsWith('[IA]'))) campos.push({ field_id: __CAMPO_NOTAS__, values: [{ value: '[IA] ' + partes.join(' | ') }] });\nif (o.qualified === true) campos.push({ field_id: __CAMPO_CALIFICADO__, values: [{ value: true }] });\nif (!campos.length) return [];\nreturn [{ json: { lead_id: Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]), custom_fields_values: campos } }];"
+   }
+  },
+  {
+   "id": "fbca80a0-e11b-4e88-8adc-9831096def81",
+   "name": "Encuesta: Actualizar lead",
+   "notes": "Campos: Interes, CAPITAL, Notas ([IA] resumen, sin pisar notas humanas), calificado.",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    1344,
+    688
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $json.lead_id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ custom_fields_values: $json.custom_fields_values }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "7cba84b1-5285-417c-baa6-220f89dbf860",
+   "name": "Mensajes: Partes",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1792,
+    304
+   ],
+   "parameters": {
+    "jsCode": "// Divide la respuesta en varios mensajes cortos (estilo WhatsApp) y suaviza el formato.\nconst src = $('Cita: Evaluar disponibilidad').isExecuted ? $('Cita: Evaluar disponibilidad').first().json.reply : $('Audios: Ajustar respuesta').first().json.reply_final;\nconst QUITAR_TILDES = false;   // false = deja las tildes como las escribe la IA\nconst MAX_MENSAJES = Number($('Audios: Ajustar respuesta').first().json.max_mensajes) || 3; // máximo de mensajes por respuesta\nconst LARGO_MAX = 280;        // si un párrafo supera esto, se corta por frases\nlet t = String(src || '').trim();\nif (QUITAR_TILDES) t = t.normalize('NFD').replace(/([aeiouAEIOU])\\u0301/g, '$1').normalize('NFC');\nconst ps = t.split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean);\nlet out = [];\nfor (const p of ps) {\n  if (p.length <= LARGO_MAX) { out.push(p); continue; }\n  const ss = p.split(/(?<=[.!?])\\s+(?=[¿¡A-ZÁÉÍÓÚÑ0-9])/);\n  let cur = '';\n  for (const s of ss) {\n    if (cur && (cur + ' ' + s).length > LARGO_MAX) { out.push(cur); cur = s; }\n    else cur = cur ? cur + ' ' + s : s;\n  }\n  if (cur) out.push(cur);\n}\n// Si quedan demasiados mensajes, juntar el par contiguo más corto (la última parte queda sola)\nwhile (out.length > MAX_MENSAJES) {\n  let best = 0, bl = Infinity;\n  for (let i = 0; i < out.length - 2; i++) { const l = out[i].length + out[i + 1].length; if (l < bl) { bl = l; best = i; } }\n  out.splice(best, 2, out[best] + '\\n\\n' + out[best + 1]);\n}\n// Sin punto final al cerrar cada línea/mensaje (se mantienen \"...\" y los puntos internos)\n// Sin signos de exclamación: \"Hola! ¿Cómo estás?\" -> \"Hola, ¿cómo estás?\"\nconst PROPIOS = /^(Bitcoin|WhatsApp|[A-Z0-9+]{2,}\\b)/;\nconst minus = w => PROPIOS.test(w) ? w : w.charAt(0).toLocaleLowerCase('es') + w.slice(1);\nconst inicioMinuscula = l => l.replace(/^(\\s*[¿\"(]*)(\\S+)/, (m, pre, w) => pre + minus(w));\nconst sinExclamacion = s => s.replace(/[¡¿]/g, '').replace(/!+[ \\t]+([¿\"(]*)(\\S+)/g, (m, pre, w) => ', ' + pre + minus(w)).replace(/!+/g, '');\nout = out.map(s => s.split('\\n').map(l => l.replace(/(?<!\\.)\\.\\s*$/, '')).join('\\n').trim()).filter(Boolean);\n// Cada mensaje (y cada párrafo) arranca en minúscula, salvo nombres propios y siglas (USD, BTC, S21...)\nout = out.map(s => s.replace(/[¡¿]/g, '').split('\\n').map(l => l.replace(/(?<!\\.)\\.\\s*$/, '')).join('\\n').trim()).filter(Boolean); // estilo chat: con mayúscula y algún \"!\", sin ¿ ¡ ni punto final\nif (!out.length) out = [String(src || '')];\nreturn [{ json: { ...$input.first().json, partes: out, previas: out.slice(0, -1), ultima: out[out.length - 1] } }];"
+   }
+  },
+  {
+   "id": "194a5f45-4220-412a-a475-2b67414645cf",
+   "name": "Botones: ¿Hay previas?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1904,
+    -160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "28faa086-06ed-42e1-9fbf-4b5a1912fc26",
+       "leftValue": "={{ ($('Mensajes: Partes').first().json.previas || []).length > 0 }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "6f1935cf-0a96-4307-9d4e-e60c610b1a58",
+   "name": "Botones: Separar previas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2096,
+    -304
+   ],
+   "parameters": {
+    "jsCode": "// Mensajes que van antes de la pregunta con botones\nreturn ($('Mensajes: Partes').first().json.previas || []).map(texto => ({ json: { texto } }));"
+   }
+  },
+  {
+   "id": "1092d8da-2302-4e6f-b050-b8bd50f292e1",
+   "name": "Mensajes: Separar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2256,
+    288
+   ],
+   "parameters": {
+    "jsCode": "// Un item por mensaje. Si las previas ya salieron (camino con botones que falló), manda solo la última parte.\nconst p = $('Mensajes: Partes').first().json;\nconst lista = $('Botones: Enviar previas').isExecuted ? [p.ultima] : (p.partes || []);\nreturn lista.filter(Boolean).map(texto => ({ json: { texto } }));"
+   }
+  },
+  {
+   "id": "85525d9f-0991-4cc0-81af-64f54ff5df9c",
+   "name": "Botones: Enviar previas",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    2320,
+    -304
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/talks/{{ $('new_message').first().json.body[\"message[add][0][talk_id]\"] }}/send_message",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ text: $json.texto }) }}",
+    "options": {
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 7500
+      }
+     },
+     "redirect": {
+      "redirect": {}
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "__CRED_KOMMO_TOKEN__",
+     "name": "__CRED_KOMMO_TOKEN__"
+    }
+   }
+  },
+  {
+   "id": "6b41a699-6b15-419d-8b95-ef693ba66ab9",
+   "name": "Perdido: ¿Capital insuficiente?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2012,
+    524
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "cdc6a9eb-d11e-4767-bee2-68edb6024cb2",
+       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.perdido === true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "ecde785b-3a05-4562-8231-d94230ff14f1",
+   "name": "Perdido: Mover a Ventas perdidas",
+   "notes": "",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    2232,
+    524
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: 143, tags_to_add: [{ name: 'descartado_capital' }] }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "269f9dbb-e5c5-4568-baac-8f718c4f85af",
+   "name": "Perdido: Borrar follow-ups",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "position": [
+    2452,
+    524
+   ],
+   "parameters": {
+    "operation": "deleteRows",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ Number($('new_message').first().json.body[\"message[add][0][entity_id]\"]) }}"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "1e235042-4157-4b83-a548-345f52b009cb",
+   "name": "Reabrir: ¿Corrigió capital?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2012,
+    724
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "d315ed8b-d21e-4413-b3de-625de2276241",
+       "leftValue": "={{ $('Audios: Ajustar respuesta').first().json.reabrir === true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c53d20ce-9ed9-4e3a-9fbe-7d88eaebc08d",
+   "name": "Reabrir: Sacar de perdido y corregir capital",
+   "notes": "",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    2232,
+    724
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_CONTACTO_INICIAL__, tags_to_delete: [{ name: 'descartado_capital' }], custom_fields_values: [{ field_id: __CAMPO_CAPITAL__, values: [{ value: $('Audios: Ajustar respuesta').first().json.capital_corregido || 'Corrigió capital' }] }] }) }}",
+    "options": {}
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "706710d8-4232-429a-a7de-a62be5af6231",
+   "name": "Pausa antes de responder",
+   "webhookId": "b149ac6f-7f3b-4d9e-b7d1-3237f4cf2c45",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1672,
+    424
+   ],
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": "={{ 4 + Math.round(Math.random() * 2) }}",
+    "unit": "seconds"
+   }
+  },
+  {
+   "id": "9c9d1833-ffe8-430e-8523-9ab79e5fa681",
+   "name": "Humano: Leer chat",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    860,
+    640
+   ],
+   "parameters": {
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/talks/{{ $('new_message').first().json.body[\"message[add][0][talk_id]\"] }}/messages?limit=50",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "json"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "__CRED_KOMMO_TOKEN__",
+     "name": "__CRED_KOMMO_TOKEN__"
+    }
+   }
+  },
+  {
+   "id": "e76a00de-39e1-4e27-b9db-d6f129ae62b5",
+   "name": "Humano: ¿Intervino?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1060,
+    640
+   ],
+   "parameters": {
+    "jsCode": "// ¿Escribió una persona del equipo en este chat? Kommo marca igual los mensajes de la IA y los del celular\n// (\"WhatsApp Business\"), así que se comparan con lo que la IA guardó en su historial.\nconst ctx = $('Hist: Armar contexto').first().json;\nconst norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');\nconst ia = $('Hist: Leer historial').all().map(i => i.json).filter(r => r && r.role === 'vendedor').map(r => norm(r.text)).filter(Boolean);\nlet body = $json.body !== undefined ? $json.body : $json;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nconst msgs = ((body || {})._embedded || {}).messages || [];\nconst now = Math.floor(Date.now() / 1000);\n// Solo cuenta lo posterior al último #reset (pruebas) y de las últimas 48 h.\nconst resetAt = Math.max(0, ...msgs.filter(m => m.type === 'incoming' && /^#reset\\b/i.test(String(m.text || '').trim())).map(m => Number(m.created_at) || 0));\nconst desde = Math.max(now - 48 * 3600, resetAt ? resetAt + 120 : 0);\nconst humanos = msgs.filter(m => {\n  if (m.type !== 'outgoing' || Number(m.created_at) < desde) return false;\n  const a = m.author || {};\n  if (a.name === 'Salesbot') return false;           // botones y audios del Salesbot\n  const t = norm(m.text);\n  if (!t) return false;                               // adjuntos sin texto\n  if (/conversacionreiniciada/.test(t)) return false; // confirmación del #reset\n  return !ia.some(x => x.includes(t) || t.includes(x)); // no lo mandó la IA\n});\nreturn [{ json: { ...ctx, humano_intervino: humanos.length > 0, humano_ultimo: humanos.length ? String(humanos[humanos.length - 1].text || '').slice(0, 120) : '' } }];"
+   }
+  },
+  {
+   "id": "4d4ec2bb-c099-4261-adf2-d010fce3288f",
+   "name": "Humano: ¿Sigue la IA?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    1260,
+    640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "42699da9-36aa-4f18-988a-9bca7ac004d3",
+       "leftValue": "={{ $json.humano_intervino !== true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "f7b32d80-8448-4ea9-a4d6-edbcd24ea034",
+   "name": "Humano: Pausar IA en el lead",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1460,
+    800
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('new_message').first().json.body[\"message[add][0][entity_id]\"] }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "options": {},
+    "jsonBody": "={{ JSON.stringify({ tags_to_add: [{ name: 'stop_ai' }] }) }}"
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  },
+  {
+   "id": "3e923fe9-c4ac-4e14-a754-8055a3ca4acb",
+   "name": "¿Mensaje reciente?",
+   "notes": "Kommo reintenta webhooks que fallaron (por ejemplo si n8n estuvo caído) hasta horas después. Si el mensaje tiene más de 10 minutos, se ignora para no responder ni resetear fuera de contexto.",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    -1346,
+    -344
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "58b9a3b6-d4bd-4853-8013-6a1624abccc9",
+       "leftValue": "={{ (Date.now() / 1000) - Number($json.body[\"message[add][0][created_at]\"] || 0) < 600 }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "1b6113e9-0b33-4778-a2b9-2412f38153dc",
+   "name": "Botones: Pausa 7s",
+   "webhookId": "ad054094-049b-48b8-92cb-40473f50997d",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    2440,
+    -144
+   ],
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 7.5,
+    "unit": "seconds"
+   }
+  },
+  {
+   "id": "37f1902d-9e97-4fe9-a03b-e0f9da16cbdf",
+   "name": "FU: Texto del seguimiento",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    160,
+    420
+   ],
+   "parameters": {
+    "mode": "runOnceForEachItem",
+    "jsCode": "// Texto de cada seguimiento según la fase del chat (qué pregunta quedó sin responder) y el número de seguimiento.\n// Los textos salen de negocio/textos.json (\"seguimientos\"). {nombre} = nombre del contacto, {asesor} = vendedor del lead.\nconst S = __TEXTOS_SEGUIMIENTO__; // { cortos: { objetivo:[3], capital:[3], plazo:[3], llamada:[3], general:[3] }, largos:[4] }\nconst r = $json;\nconst paso = Number(r.fu_step || 0);\nconst fase = String(r.fase || 'general');\nconst nombre = String(r.nombre || '').trim();\nconst asesor = String(r.seller_name || '').trim() || __TXT_EQUIPO__;\nlet texto;\nif (paso >= 1 && paso <= 3) texto = ((S.cortos || {})[fase] || S.cortos.general)[paso - 1];\nelse texto = S.largos[Math.min(Math.max(paso - 4, 0), S.largos.length - 1)];\ntexto = String(texto || '').replace(/\\s*\\{nombre\\}/g, nombre ? ' ' + nombre : '').split('{asesor}').join(asesor);\nreturn { json: { ...r, output: texto } };\n"
+   }
+  },
+  {
+   "id": "a951bd83-83e9-4620-ae9f-740dea4ea30a",
+   "name": "FU: Cerrar secuencia",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    -64,
+    1324
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "__TABLA_FOLLOWUPS__",
+     "cachedResultName": "ia_followups",
+     "cachedResultUrl": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "lead_id",
+       "keyValue": "={{ $json.lead_id }}"
+      },
+      {
+       "keyName": "sequence_id",
+       "keyValue": "={{ $json.sequence_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "finished",
+      "cancel_reason": "sin_respuesta_7_seguimientos",
+      "pending_action": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "cancel_reason",
+       "displayName": "cancel_reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "pending_action",
+       "displayName": "pending_action",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f5037af9-443a-48fb-8b22-13abb97292b8",
+   "name": "FU: Pasar a Seguimiento pasivo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    176,
+    1324
+   ],
+   "parameters": {
+    "method": "PATCH",
+    "url": "=https://__KOMMO_DOMINIO__/api/v4/leads/{{ $('FU: Acción').item.json.lead_id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "oAuth2Api",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ pipeline_id: __PIPELINE_ID__, status_id: __ETAPA_SEGUIMIENTO_PASIVO__, tags_to_add: [{ name: 'sin_respuesta_seguimientos' }] }) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "credentials": {
+    "oAuth2Api": {
+     "id": "__CRED_KOMMO_OAUTH2__",
+     "name": "__CRED_KOMMO_OAUTH2__"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "ai": {
+   "main": [
+    [
+     {
+      "node": "Audios: Ajustar respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "setText": {
+   "main": [
+    [
+     {
+      "node": "Hist: Leer historial",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "new_message": {
+   "main": [
+    [
+     {
+      "node": "¿Mensaje reciente?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Credenciales_Kommo": {
+   "main": [
+    [
+     {
+      "node": "Test: Contacto del lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Parar la IA": {
+   "main": [
+    [
+     {
+      "node": "¿Es Voz?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Es Voz?": {
+   "main": [
+    [
+     {
+      "node": "Extrae Voz",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "setText",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Extrae Voz": {
+   "main": [
+    [
+     {
+      "node": "Mensaje a txt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensaje a txt": {
+   "main": [
+    [
+     {
+      "node": "setText",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Tiene vendedor?": {
+   "main": [
+    [
+     {
+      "node": "Vendedor existente",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "RR: Leer turno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Elegir vendedor": {
+   "main": [
+    [
+     {
+      "node": "Asignar vendedor en Kommo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Asignar vendedor en Kommo": {
+   "main": [
+    [
+     {
+      "node": "Mantener datos vendedor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mantener datos vendedor": {
+   "main": [
+    [
+     {
+      "node": "Parar la IA",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Vendedor existente": {
+   "main": [
+    [
+     {
+      "node": "Parar la IA",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Lead autorizado para IA?": {
+   "main": [
+    [
+     {
+      "node": "¿Es #reset?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Structured Output Parser": {
+   "ai_outputParser": [
+    [
+     {
+      "node": "ai",
+      "type": "ai_outputParser",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Está calificado?": {
+   "main": [
+    [
+     {
+      "node": "Mover a Lead calificado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Cita: ¿Hay cita?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Mensaje entrante?": {
+   "main": [
+    [
+     {
+      "node": "FU: Cancelar secuencia previa",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Buscar secuencia (saliente)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Cancelar secuencia previa": {
+   "main": [
+    [
+     {
+      "node": "Credenciales_Kommo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Buscar secuencia (saliente)": {
+   "main": [
+    [
+     {
+      "node": "FU: ¿Mensaje humano?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: ¿Mensaje humano?": {
+   "main": [
+    [
+     {
+      "node": "FU: Cancelar por humano",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    []
+   ]
+  },
+  "Mover a Lead calificado": {
+   "main": [
+    [
+     {
+      "node": "Cita: ¿Hay cita?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Iniciar secuencia": {
+   "main": [
+    [
+     {
+      "node": "Pausa antes de responder",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Config": {
+   "main": [
+    [
+     {
+      "node": "FU: Secuencias activas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Secuencias activas": {
+   "main": [
+    [
+     {
+      "node": "FU: Consultar lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Consultar lead": {
+   "main": [
+    [
+     {
+      "node": "FU: Consultar mensajes del chat",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Consultar mensajes del chat": {
+   "main": [
+    [
+     {
+      "node": "FU: Evaluar secuencias",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Evaluar secuencias": {
+   "main": [
+    [
+     {
+      "node": "FU: Acción",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Acción": {
+   "main": [
+    [
+     {
+      "node": "FU: Reclamar envío",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Reclamar escalado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Actualizar estado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Cerrar secuencia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Reclamar envío": {
+   "main": [
+    [
+     {
+      "node": "FU: Texto del seguimiento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Enviar follow-up": {
+   "main": [
+    [
+     {
+      "node": "FU: Registrar envío",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Reclamar escalado": {
+   "main": [
+    [
+     {
+      "node": "FU: ¿Tiene responsable?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: ¿Tiene responsable?": {
+   "main": [
+    [
+     {
+      "node": "FU: Crear tarea de llamada",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Asignar vendedor (escalado)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Asignar vendedor (escalado)": {
+   "main": [
+    [
+     {
+      "node": "FU: Crear tarea de llamada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Crear tarea de llamada": {
+   "main": [
+    [
+     {
+      "node": "FU: Marcar escalado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Lleva botones?": {
+   "main": [
+    [
+     {
+      "node": "Botones: ¿Hay previas?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mensajes: Separar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar respuesta IA en lead": {
+   "main": [
+    [
+     {
+      "node": "Enviar con botones (Salesbot)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mensajes: Separar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar con botones (Salesbot)": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Mensajes: Separar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "RR: Leer turno": {
+   "main": [
+    [
+     {
+      "node": "RR: Siguiente vendedor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "RR: Siguiente vendedor": {
+   "main": [
+    [
+     {
+      "node": "Elegir vendedor",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "RR: Guardar turno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hist: Leer historial": {
+   "main": [
+    [
+     {
+      "node": "Hist: Armar contexto",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hist: Armar contexto": {
+   "main": [
+    [
+     {
+      "node": "Humano: Leer chat",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hist: Preparar filas": {
+   "main": [
+    [
+     {
+      "node": "Hist: Guardar mensajes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Registrar envío": {
+   "main": [
+    [
+     {
+      "node": "Hist: ¿Follow-up enviado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hist: ¿Follow-up enviado?": {
+   "main": [
+    [
+     {
+      "node": "Hist: Guardar follow-up",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    []
+   ]
+  },
+  "Cita: ¿Hay cita?": {
+   "main": [
+    [
+     {
+      "node": "Cita: Tareas del vendedor",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Iniciar secuencia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: Tareas del vendedor": {
+   "main": [
+    [
+     {
+      "node": "Cita: Evaluar disponibilidad",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: Evaluar disponibilidad": {
+   "main": [
+    [
+     {
+      "node": "Cita: ¿Agendada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: ¿Agendada?": {
+   "main": [
+    [
+     {
+      "node": "Cita: Crear tarea",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FU: Iniciar secuencia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: Crear tarea": {
+   "main": [
+    [
+     {
+      "node": "Cita: Marcar lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: Marcar lead": {
+   "main": [
+    [
+     {
+      "node": "Cita: Cerrar tarea anterior",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cita: Cerrar tarea anterior": {
+   "main": [
+    [
+     {
+      "node": "FU: Iniciar secuencia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Audios: Ajustar respuesta": {
+   "main": [
+    [
+     {
+      "node": "¿Está calificado?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Hist: Preparar filas",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Encuesta: Preparar campos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test: Contacto del lead": {
+   "main": [
+    [
+     {
+      "node": "Test: Restaurar lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test: Restaurar lead": {
+   "main": [
+    [
+     {
+      "node": "¿Lead autorizado para IA?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "DeepSeek Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "ai",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Es #reset?": {
+   "main": [
+    [
+     {
+      "node": "Reset: Borrar memoria",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Tiene vendedor?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reset: Borrar memoria": {
+   "main": [
+    [
+     {
+      "node": "Reset: Borrar follow-ups",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reset: Borrar follow-ups": {
+   "main": [
+    [
+     {
+      "node": "Reset: Limpiar lead en Kommo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reset: Limpiar lead en Kommo": {
+   "main": [
+    [
+     {
+      "node": "Reset: Confirmar al tester",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Encuesta: Preparar campos": {
+   "main": [
+    [
+     {
+      "node": "Encuesta: Actualizar lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensajes: Partes": {
+   "main": [
+    [
+     {
+      "node": "¿Lleva botones?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Perdido: ¿Capital insuficiente?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Reabrir: ¿Corrigió capital?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Botones: ¿Hay previas?": {
+   "main": [
+    [
+     {
+      "node": "Botones: Separar previas",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Guardar respuesta IA en lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Botones: Separar previas": {
+   "main": [
+    [
+     {
+      "node": "Botones: Enviar previas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Botones: Enviar previas": {
+   "main": [
+    [
+     {
+      "node": "Botones: Pausa 7s",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensajes: Separar": {
+   "main": [
+    [
+     {
+      "node": "Enviar el mensaje",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Perdido: ¿Capital insuficiente?": {
+   "main": [
+    [
+     {
+      "node": "Perdido: Mover a Ventas perdidas",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    []
+   ]
+  },
+  "Perdido: Mover a Ventas perdidas": {
+   "main": [
+    [
+     {
+      "node": "Perdido: Borrar follow-ups",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reabrir: ¿Corrigió capital?": {
+   "main": [
+    [
+     {
+      "node": "Reabrir: Sacar de perdido y corregir capital",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    []
+   ]
+  },
+  "Pausa antes de responder": {
+   "main": [
+    [
+     {
+      "node": "Mensajes: Partes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Humano: Leer chat": {
+   "main": [
+    [
+     {
+      "node": "Humano: ¿Intervino?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Humano: ¿Intervino?": {
+   "main": [
+    [
+     {
+      "node": "Humano: ¿Sigue la IA?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Humano: ¿Sigue la IA?": {
+   "main": [
+    [
+     {
+      "node": "ai",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Humano: Pausar IA en el lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Mensaje reciente?": {
+   "main": [
+    [
+     {
+      "node": "¿Mensaje entrante?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    []
+   ]
+  },
+  "Botones: Pausa 7s": {
+   "main": [
+    [
+     {
+      "node": "Guardar respuesta IA en lead",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Revisar seguimientos": {
+   "main": [
+    [
+     {
+      "node": "FU: Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Texto del seguimiento": {
+   "main": [
+    [
+     {
+      "node": "FU: Enviar follow-up",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FU: Cerrar secuencia": {
+   "main": [
+    [
+     {
+      "node": "FU: Pasar a Seguimiento pasivo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "__ZONA_HORARIA__"
+ }
+}

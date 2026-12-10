@@ -1,0 +1,50 @@
+{
+ "_ayuda": "Textos fijos que manda el bot tal cual. {asesor} = nombre del vendedor del lead. En seguimientos, {nombre} = nombre del contacto (si no hay, se saca).",
+ "apertura": "Hola! Como estas? Te habla {asesor} de Coinbox, siempre que nos escribas vas a hablar conmigo\n\nBuenísimo que estes con ganas de minar, te hago algunas preguntas básicas antes de ir con modelos y precios para poder ayudarte de verdad y asesorarte bien\n\nPrimero que nada necesito saber porque queres minar, buscas un ingreso pasivo en dólares, acumular BTC pensando en su valor a largo plazo o simplemente estar explorando formas de inversión?",
+ "pregunta_capital_objetivo_preferente": "Buenísimo, minar es la mejor forma de acumular BTC cuando ya tenés un capital que te lo permita en vez de simplemente comprar!\n\nAhora lo que me queda consultarte es qué capital aprox destinarías a minería en caso de parecerte atractiva nuestra propuesta! Sabiendo eso ya podemos recomendarte modelos de forma personalizada",
+ "intro_audios": "Te dejo un par de audios para que veas cómo trabajamos, escuchalos con calma",
+ "pregunta_capital_con_audios": "Qué capital destinarías realmente a minería, en caso de parecerte atractiva? El minimo para arrancar es USD 4.000",
+ "pase_a_llamada": "Clarísimo.\n\nEs una inversión importante y a menudo surgen bastantes dudas, así que lo ideal es conversarlo en una llamada de 10/15 minutos.\n\nCómo preferís seguir?",
+ "horarios_llamada": "Buenísimo, nosotros trabajamos de lunes a viernes de 11 a 17 hs (hora Argentina), indicame qué días y horarios te suelen quedar cómodos y lo cuadramos",
+ "prefiere_chat": "Entiendo! En ese caso te doy el contexto base y me comentás qué dudas te surgen:\n\nNuestra forma de trabajo hace que puedas comprar un equipo sin necesidad de tenerlo en un espacio tuyo (muy molesto, por no decir imposible en muchos casos).\n\nTu única responsabilidad es el pago de la energía, del 1 al 5 de cada mes en USDT.\n\nSe hace todo por contrato: sos el dueño legal del equipo y podés retirarlo cuando gustes.\n\nLo monitoreás en tiempo real las 24 hs y las recompensas te llegan a diario, directo a tu cuenta.\n\nLa energía NO la descontamos de lo minado (no tenemos acceso a tus activos).\n\nImagino que en base a este contexto que ya te di surgen bastantes dudas, con cuál arrancamos?",
+ "sin_presupuesto": "Entiendo, en ese caso de momento no tenemos opciones en tu presupuesto pero si en algún punto seguís interesado en la minería y querés retomar el diálogo podemos volver a hablar!",
+ "confirmar_capital": "Okey entiendo, entonces confirmás que hoy en día disponés de +4.000 USD disponibles que invertirías en minería en caso de que te parezcan atractivos los números?",
+ "no_confirma_capital": "Perfecto, gracias por avisar! Cuando quieras retomar escribinos y lo vemos",
+ "reviso_agenda": "Okey! Permitime revisar agenda y te confirmo en breve",
+ "seguimientos": {
+  "_ayuda": "cortos = seguimientos 1 a 3 según la pregunta que quedó sin responder (fase). largos = seguimientos 4 a 7 (días 2, 5, 10 y 20), iguales para todos. Fuera de las 24 h de WhatsApp solo salen como plantilla aprobada.",
+  "cortos": {
+   "objetivo": [
+    "Pudiste ver lo que te pregunté {nombre}? Es para saber si te conviene más algo para generar dólares todos los meses o para acumular BTC, cambia bastante el equipo que te recomendaría",
+    "Te cuento por qué te pregunto: un equipo bien elegido se paga en 15 a 20 meses aprox y después todo lo que genera es ganancia, pero según lo que busques conviene una estrategia u otra\n\nQué es lo que más te interesa a vos?",
+    "Te dejo la pregunta abierta por acá así no se te pierde la consulta. Con que me digas qué buscás (ingreso en dólares, acumular BTC o explorar) ya te puedo orientar"
+   ],
+   "capital": [
+    "Pudiste ver lo del capital {nombre}? Con un número aproximado me alcanza, así te recomiendo el equipo que tenga sentido para vos",
+    "Te aclaro por si te frenó la pregunta: no es para venderte algo más caro, es para no hacerte perder tiempo con opciones que no te sirven. Los equipos arrancan desde 4.000 USD aprox\n\nMás o menos en qué rango estarías?",
+    "Para no dejar colgada tu consulta: si me pasás un rango aproximado te armo una propuesta concreta con números reales de lo que genera hoy un equipo. Te parece?"
+   ],
+   "plazo": [
+    "Cuándo estarías pensando arrancar {nombre}? Si es ahora, en unos meses o todavía lo estás evaluando, cualquier respuesta me sirve",
+    "Te pregunto porque los precios de los equipos se mueven bastante con el BTC, así te paso info que te sirva en tu momento y no algo que en dos semanas cambió\n\nMás o menos para cuándo lo pensás?",
+    "Te dejo esto abierto por acá. Cuando me digas para cuándo lo pensás te paso la opción que mejor te cierre hoy"
+   ],
+   "llamada": [
+    "Qué día y horario te queda cómodo {nombre}? Son 15 minutos y te muestro números reales de lo que genera un equipo hoy",
+    "Puede ser hoy más tarde, mañana o cuando te quede mejor. Decime un horario y lo reservo",
+    "Para no perder tu lugar en la agenda: decime un día y horario que te quede cómodo y lo coordinamos. Si preferís seguir por acá también podemos"
+   ],
+   "general": [
+    "Te quedó alguna duda con lo que te pasé {nombre}?",
+    "Si querés te lo explico de otra forma o te paso números concretos de lo que está generando hoy un equipo. Qué te serviría más?",
+    "Te dejo la consulta abierta por acá. Cualquier duda que tengas escribime y lo vemos"
+   ]
+  },
+  "largos": [
+   "Hola {nombre}! Te escribe {asesor} de Coinbox. Quedó pendiente nuestra charla sobre minería y no quería que se te pierda la consulta\n\nSeguís con ganas de arrancar?",
+   "Hola {nombre}! {asesor} de Coinbox de nuevo. Los precios de los equipos se están moviendo con el BTC y tengo un par de opciones que pueden encajar con lo que buscabas\n\nQuerés que te pase la que mejor se adapta a vos?",
+   "Hola {nombre}! Cómo va? Te cuento algo que nos preguntan mucho: un equipo bien elegido se paga en 15 a 20 meses aprox y después sigue generando todos los meses\n\nTe paso los números actualizados?",
+   "Hola {nombre}! Te escribo por última vez para no molestarte. Si en algún momento querés retomar lo de minería escribime por acá y lo vemos\n\nQuerés que te avise cuando salga alguna promo?"
+  ]
+ }
+}

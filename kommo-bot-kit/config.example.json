@@ -1,0 +1,86 @@
+{
+ "_ayuda": "Copiá este archivo como config.json y completalo. Todo número 0 o texto vacío hace fallar a scripts/armar.py, salvo lo marcado como opcional en mapa-kommo.md.",
+ "nombre_flujo": "Bot de ventas - Kommo",
+ "empresa": {
+  "nombre": "",
+  "equipo": "",
+  "zona_horaria": "America/Argentina/Buenos_Aires",
+  "pais_base": "Argentina"
+ },
+ "kommo": {
+  "dominio": "MI-SUBDOMINIO.kommo.com",
+  "pipeline_id": 0,
+  "etapas": {
+   "contacto_inicial": 0,
+   "calificado": 0,
+   "seguimiento_pasivo": 0
+  },
+  "campos": {
+   "respuesta_ia": 0,
+   "objetivo": 0,
+   "capital": 0,
+   "notas": 0,
+   "calificado": 0
+  }
+ },
+ "vendedores": [
+  {
+   "id": 0,
+   "nombre": "",
+   "salesbot_audios": null
+  }
+ ],
+ "salesbots": {
+  "objetivo": 0,
+  "presupuesto": 0,
+  "cantidad": 0,
+  "plazo": 0,
+  "llamada": 0,
+  "confirmar": 0
+ },
+ "calificacion": {
+  "capital_minimo": 0,
+  "capital_minimo_texto": "",
+  "etiquetas_botones": {},
+  "etiquetas_capital_bajo": [],
+  "etiquetas_capital_ok": [],
+  "etiqueta_prefiero_chat": "",
+  "regex_objetivo_preferente": ""
+ },
+ "seguimientos": {
+  "modo": "TEST",
+  "hora_desde": 9,
+  "hora_hasta": 22
+ },
+ "prueba": {
+  "abierto_a_todos": false,
+  "telefonos": []
+ },
+ "n8n": {
+  "prefijo_tablas": "",
+  "credenciales": {
+   "kommo_oauth2": {
+    "id": "",
+    "nombre": ""
+   },
+   "kommo_token": {
+    "id": "",
+    "nombre": ""
+   },
+   "deepseek": {
+    "id": "",
+    "nombre": ""
+   },
+   "openai": {
+    "id": "",
+    "nombre": ""
+   }
+  },
+  "tablas": {
+   "followups": "",
+   "historial": "",
+   "round_robin": ""
+  },
+  "webhook_id": ""
+ }
+}
